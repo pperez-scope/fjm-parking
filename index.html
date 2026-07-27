@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Parking Juan March</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#17322f">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="P. Juan March">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --asphalt: #17322f;
+    --asphalt-light: #1f403c;
+    --asphalt-panel: #1c3b37;
+    --line-white: #f7f2ec;
+    --line-yellow: #4a9a91;
+    --free-green: #6bcab9;
+    --free-green-glow: rgba(107,202,185,.35);
+    --cone-orange: #e8622c;
+    --muted: #8fada7;
+    --danger: #c2564f;
+  }
+
+  *{ box-sizing:border-box; }
+
+  body{
+    margin:0;
+    background:
+      repeating-linear-gradient(0deg, transparent 0 78px, rgba(255,255,255,.02) 78px 80px),
+      var(--asphalt);
+    color: var(--line-white);
+    font-family: 'Inter', sans-serif;
+    min-height:100vh;
+    padding: 32px 20px 80px;
+  }
+
+  .wrap{ max-width: 720px; margin: 0 auto; }
+
+  header{ margin-bottom: 28px; }
+  .title-block{ display:flex; align-items:center; gap:14px; }
+
+  .p-badge{
+    width:56px; height:56px;
+    background: var(--line-white);
+    border-radius: 50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: var(--line-yellow);
+    flex-shrink:0;
+    position: relative;
+  }
+
+  h1{
+    font-family:'Bebas Neue', sans-serif;
+    font-weight:400;
+    letter-spacing: 1px;
+    font-size: 28px;
+    margin:0;
+    line-height:1;
+  }
+  h1 span{ color: var(--muted); font-size: 14px; font-family:'Inter'; display:block; margin-top:6px; letter-spacing:0; font-weight:500;}
+
+  .me-bar{
+    display:flex; align-items:center; gap:10px;
+    font-size: 14px;
+    color: var(--muted);
+    margin: 20px 0 18px;
+  }
+  .me-bar b{ color: var(--line-white); }
+  .me-bar button{
+    background:none; border:1px solid rgba(247,242,236,.25);
+    color: var(--muted); font-size:12px; padding: 5px 10px;
+    border-radius: 4px; cursor:pointer; font-family:'Inter';
+  }
+  .me-bar button:hover{ border-color: var(--line-white); color:var(--line-white); }
+
+  .status-banner{
+    text-align:center; font-family:'JetBrains Mono', monospace; font-size:12px;
+    color: var(--muted); margin-bottom: 18px;
+  }
+
+  .week-tabs{
+    display:flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;
+  }
+  .week-tab{
+    padding: 8px 14px; border-radius: 100px;
+    border: 1px solid rgba(247,242,236,.2);
+    background: transparent; color: var(--muted);
+    font-family: 'Inter'; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .week-tab.active{ background: var(--cone-orange); border-color: var(--cone-orange); color: #2a1206; }
+
+  .day-tabs{
+    display:flex; gap: 6px; overflow-x: auto; padding-bottom: 8px;
+    margin-bottom: 22px; scrollbar-width: thin;
+  }
+  .day-tab{
+    flex: 0 0 auto; display:flex; flex-direction:column; align-items:center; gap: 2px;
+    padding: 10px 14px; border-radius: 8px;
+    border: 1px solid rgba(247,242,236,.18);
+    background: var(--asphalt-panel); color: var(--muted);
+    font-family:'Inter'; cursor:pointer; min-width: 62px;
+  }
+  .day-tab .day-tab-name{ font-size: 11px; font-weight: 700; letter-spacing: .5px; }
+  .day-tab .day-tab-date{ font-family:'JetBrains Mono', monospace; font-size: 11px; }
+  .day-tab.today{ border-color: var(--cone-orange); }
+  .day-tab.active{ background: var(--line-yellow); border-color: var(--line-yellow); color: var(--asphalt); }
+  .day-tab.active .day-tab-name, .day-tab.active .day-tab-date{ color: var(--asphalt); }
+  .day-tab.holiday{ opacity: .5; }
+
+  .day-heading{
+    font-family:'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: .5px;
+    margin-bottom: 4px;
+  }
+  .day-heading small{
+    display:block;
+    font-family:'Inter';
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0;
+    margin-top: 2px;
+    font-weight: 500;
+  }
+
+  .closed-card{
+    background: var(--asphalt-panel);
+    border: 1px dashed rgba(247,242,236,.25);
+    border-radius: 10px;
+    padding: 30px 20px;
+    text-align:center;
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 16px;
+  }
+  .closed-card b{ color: var(--line-white); display:block; margin-bottom: 6px; font-size:16px; }
+
+  .franja{
+    background: var(--asphalt-panel);
+    border: 1px solid rgba(247,242,236,.12);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-top: 16px;
+  }
+  .franja-head{
+    display:flex; justify-content:space-between; align-items:baseline; margin-bottom: 12px;
+  }
+  .franja-title{ font-family:'Bebas Neue'; font-size: 20px; letter-spacing:.5px; }
+  .franja-count{ font-family:'JetBrains Mono', monospace; font-size: 12px; color: var(--muted); }
+
+  .slot-list{ display:flex; flex-direction:column; gap: 8px; margin-bottom: 14px; }
+  .slot{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 10px 12px; border-radius: 6px;
+    background: rgba(0,0,0,.15);
+    font-size: 14px;
+  }
+  .slot.free{ background: rgba(107,202,185,.1); color: var(--free-green); font-weight:600; }
+  .slot.mine{ background: rgba(74,154,145,.22); }
+  .slot .slot-tag{
+    font-family:'JetBrains Mono', monospace; font-size: 11px; color: var(--muted);
+  }
+  .slot.mine .slot-tag{ color: var(--line-yellow); }
+
+  button.action{
+    border:none; padding: 11px 18px; border-radius: 6px;
+    font-family:'Inter'; font-weight:600; font-size: 13px;
+    cursor:pointer; width: 100%; transition: filter .15s ease, transform .1s ease;
+  }
+  button.action:hover{ filter: brightness(1.08); }
+  button.action:active{ transform: scale(.98); }
+
+  .btn-claim{ background: var(--free-green); color: #0c2422; }
+  .btn-release{ background: var(--cone-orange); color: #2a1206; }
+  .btn-full{ background: rgba(255,255,255,.06); color: var(--muted); cursor:not-allowed; }
+  .request-note{
+    margin: 10px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .request-note a{ color: var(--cone-orange); font-weight:600; text-decoration: none; }
+  .request-note a:hover{ text-decoration: underline; }
+
+  footer{
+    text-align:center; margin-top: 40px; font-size: 12px;
+    color: var(--muted); font-family:'JetBrains Mono', monospace;
+  }
+
+  .modal-overlay{
+    position:fixed; inset:0; background: rgba(0,0,0,.6);
+    display:flex; align-items:center; justify-content:center;
+    z-index: 50; padding:20px;
+  }
+  .modal{
+    background: var(--asphalt-light); border: 2px solid var(--line-yellow);
+    border-radius: 10px; padding: 28px; max-width: 360px; width:100%;
+  }
+  .modal h2{ font-family:'Bebas Neue'; font-size:24px; margin: 0 0 6px; font-weight:400; letter-spacing:.5px; }
+  .modal p{ color: var(--muted); font-size: 13px; margin: 0 0 18px; }
+  .modal input{
+    width:100%; padding: 12px; border-radius:6px; border: 1px solid rgba(247,242,236,.2);
+    background: var(--asphalt); color: var(--line-white); font-family:'Inter'; font-size:15px;
+    margin-bottom: 14px;
+  }
+  .modal input:focus{ outline: 2px solid var(--line-yellow); }
+  .modal button{
+    width:100%; padding: 12px; border:none; border-radius:6px;
+    background: var(--line-yellow); color: var(--asphalt); font-weight:700; cursor:pointer; font-size:14px;
+  }
+
+  .hidden{ display:none !important; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="title-block">
+      <div class="p-badge">FJM</div>
+      <h1>Parking Juan March<span>2 plazas mañana · 3 plazas tarde · L-V. Sábados 3 mañana</span></h1>
+    </div>
+  </header>
+
+  <div class="me-bar">
+    Conectado como <b id="meLabel">—</b>
+    <button id="changeMeBtn">cambiar</button>
+  </div>
+
+  <div class="status-banner" id="connBanner">conectando…</div>
+
+  <div class="week-tabs" id="weekTabs"></div>
+  <div class="day-tabs" id="dayTabs"></div>
+
+  <div id="dayHeading" class="day-heading"></div>
+  <div id="content"></div>
+
+  <footer>puedes reservar y liberar plazas hasta con 4 semanas de antelación</footer>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h2>¿Quién eres?</h2>
+    <p>Se recordará en este navegador.</p>
+    <input type="text" id="nameInput" placeholder="Tu nombre" autocomplete="off">
+    <button id="nameSubmit">Entrar</button>
+  </div>
+</div>
+
+<!-- Firebase (compat SDK) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+/* =========================================================
+   1) FIREBASE — proyecto propio e independiente para esta app
+   ========================================================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyCe7-D3Qp0gFx0OlKN-iF2Ytaf79_4Y_34",
+  authDomain: "juanmarch-parking.firebaseapp.com",
+  databaseURL: "https://juanmarch-parking-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "juanmarch-parking",
+  storageBucket: "juanmarch-parking.firebasestorage.app",
+  messagingSenderId: "687257874133",
+  appId: "1:687257874133:web:fc3ea3af2108d0d70b7c5c"
+};
+
+/* =========================================================
+   2) Email de contacto para pedir una plaza extra cuando no queden libres
+   ========================================================= */
+const REQUEST_EMAIL_TO = "pperez@scopeproducciones.com";
+
+/* =========================================================
+   3) PLAZAS DISPONIBLES POR FRANJA
+   ========================================================= */
+function capacityFor(date){
+  const dow = date.getDay(); // 0=domingo ... 6=sábado
+  if(isHoliday(date)) return { manana: 0, tarde: 0 };
+  if(dow >= 1 && dow <= 5) return { manana: 2, tarde: 3 }; // lunes a viernes
+  if(dow === 6) return { manana: 3, tarde: 0 };            // sábado
+  return { manana: 0, tarde: 0 };                          // domingo
+}
+
+/* =========================================================
+   4) FESTIVOS — Comunidad de Madrid + municipio de Madrid.
+   Hay que actualizar esta lista cada año (suelen aprobarse en
+   septiembre/octubre del año anterior). Formato: "YYYY-MM-DD".
+   ========================================================= */
+const HOLIDAYS = [
+  // 2026 — Comunidad de Madrid + festivos locales de Madrid capital
+  "2026-01-01", // Año Nuevo
+  "2026-01-06", // Epifanía del Señor
+  "2026-04-02", // Jueves Santo
+  "2026-04-03", // Viernes Santo
+  "2026-05-01", // Fiesta del Trabajo
+  "2026-05-02", // Fiesta de la Comunidad de Madrid
+  "2026-05-15", // San Isidro (local Madrid capital)
+  "2026-08-15", // Asunción de la Virgen
+  "2026-10-12", // Fiesta Nacional de España
+  "2026-11-02", // Traslado de Todos los Santos
+  "2026-11-09", // Ntra. Sra. de la Almudena (local Madrid capital)
+  "2026-12-07", // Traslado del Día de la Constitución
+  "2026-12-08", // Inmaculada Concepción
+  "2026-12-25", // Navidad
+];
+
+function isHoliday(date){
+  return HOLIDAYS.includes(toDateKey(date));
+}
+
+/* ===================== Lógica de fechas ===================== */
+
+function mondayOfWeek(weekOffset = 0, date = new Date()){
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const dayNum = d.getDay() || 7;
+  d.setDate(d.getDate() - (dayNum - 1) + (weekOffset * 7));
+  return d;
+}
+
+function toDateKey(d){
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+const DAY_LABELS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+const DAY_LABELS_SHORT = ["LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB", "DOM"];
+const WEEKS_VISIBLE = 4;
+
+function weekDays(weekOffset){
+  const monday = mondayOfWeek(weekOffset);
+  const days = [];
+  for(let i = 0; i < 7; i++){
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    days.push({
+      key: toDateKey(d),
+      date: d,
+      label: DAY_LABELS[i],
+      shortLabel: DAY_LABELS_SHORT[i],
+      dateLabel: `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`,
+      holiday: isHoliday(d)
+    });
+  }
+  return days;
+}
+
+function weekLabel(weekOffset){
+  if(weekOffset === 0) return "Esta semana";
+  const monday = mondayOfWeek(weekOffset);
+  const sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
+  const fmt = d => `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
+  return `${fmt(monday)}–${fmt(sunday)}`;
+}
+
+function allVisibleDays(){
+  let all = [];
+  for(let w = 0; w < WEEKS_VISIBLE; w++) all = all.concat(weekDays(w));
+  return all;
+}
+
+/* ===================== Firebase ===================== */
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const daysRef = db.ref("juanmarch/days");
+
+/* Crea los días que falten dentro de la ventana de 4 semanas y elimina los
+   anteriores a esta semana. Cada día lleva dos arrays (manana/tarde) del
+   tamaño de su capacidad real (0 si ese día no hay servicio). */
+function ensureDaysWindow(){
+  const visible = allVisibleDays();
+  const visibleKeys = new Set(visible.map(d => d.key));
+
+  daysRef.transaction(current => {
+    const result = current ? { ...current } : {};
+    Object.keys(result).forEach(key => {
+      if(!visibleKeys.has(key)) delete result[key];
+    });
+    visible.forEach(day => {
+      if(!result[day.key]){
+        const cap = capacityFor(day.date);
+        result[day.key] = {
+          manana: Array(cap.manana).fill(null),
+          tarde: Array(cap.tarde).fill(null)
+        };
+      }
+    });
+    return result;
+  });
+}
+
+ensureDaysWindow();
+
+/* ===================== Identidad local ===================== */
+let me = localStorage.getItem("juanmarch_me") || "";
+
+const modalOverlay = document.getElementById("modalOverlay");
+const nameInput = document.getElementById("nameInput");
+const meLabel = document.getElementById("meLabel");
+
+function askName(){ modalOverlay.classList.remove("hidden"); nameInput.value = me || ""; nameInput.focus(); }
+function closeModal(){ modalOverlay.classList.add("hidden"); }
+
+document.getElementById("nameSubmit").addEventListener("click", () => {
+  const val = nameInput.value.trim();
+  if(!val) return;
+  me = val;
+  localStorage.setItem("juanmarch_me", me);
+  meLabel.textContent = me;
+  closeModal();
+});
+nameInput.addEventListener("keydown", e => { if(e.key === "Enter") document.getElementById("nameSubmit").click(); });
+document.getElementById("changeMeBtn").addEventListener("click", askName);
+if(!me){ askName(); } else { meLabel.textContent = me; closeModal(); }
+
+/* ===================== Render ===================== */
+
+const weekTabsEl = document.getElementById("weekTabs");
+const dayTabsEl = document.getElementById("dayTabs");
+const dayHeadingEl = document.getElementById("dayHeading");
+const contentEl = document.getElementById("content");
+const connBanner = document.getElementById("connBanner");
+
+let selectedWeekOffset = 0;
+let selectedDayKey = null;
+
+db.ref(".info/connected").on("value", snap => {
+  connBanner.textContent = snap.val() ? "sincronizado en tiempo real" : "sin conexión — reintentando…";
+});
+
+daysRef.on("value", snapshot => {
+  const data = snapshot.val();
+  if(!data) return;
+  renderAll(data);
+});
+
+function renderAll(data){
+  const todayKey = toDateKey(new Date());
+  const days = weekDays(selectedWeekOffset);
+
+  if(!selectedDayKey || !days.some(d => d.key === selectedDayKey)){
+    selectedDayKey = (selectedWeekOffset === 0 && days.some(d => d.key === todayKey)) ? todayKey : days[0].key;
+  }
+
+  renderWeekTabs();
+  renderDayTabs(days, todayKey);
+
+  const selectedDay = days.find(d => d.key === selectedDayKey);
+  dayHeadingEl.innerHTML = `${selectedDay.label} <small>${selectedDay.dateLabel}${selectedDay.holiday ? " · Festivo" : ""}</small>`;
+
+  const cap = capacityFor(selectedDay.date);
+  const dayData = data[selectedDayKey] || { manana: Array(cap.manana).fill(null), tarde: Array(cap.tarde).fill(null) };
+
+  contentEl.innerHTML = "";
+  if(cap.manana === 0 && cap.tarde === 0){
+    const div = document.createElement("div");
+    div.className = "closed-card";
+    div.innerHTML = `<b>Sin acceso al parking</b>${selectedDay.holiday ? "Es festivo." : "No hay servicio de parking este día."}`;
+    contentEl.appendChild(div);
+    return;
+  }
+  if(cap.manana > 0) contentEl.appendChild(renderFranja("manana", "Mañana", dayData.manana || [], selectedDay));
+  if(cap.tarde > 0) contentEl.appendChild(renderFranja("tarde", "Tarde", dayData.tarde || [], selectedDay));
+}
+
+function renderFranja(key, title, slots, day){
+  const el = document.createElement("div");
+  el.className = "franja";
+
+  const occupiedCount = slots.filter(s => s).length;
+  const iOccupyIndex = slots.findIndex(s => s === me);
+  const freeIndex = slots.findIndex(s => !s);
+
+  let listHtml = slots.map((occupant, i) => {
+    if(occupant){
+      const mine = occupant === me;
+      return `<div class="slot ${mine ? "mine" : ""}"><span>${occupant}</span><span class="slot-tag">${mine ? "tú" : "ocupada"}</span></div>`;
+    }
+    return `<div class="slot free"><span>Plaza libre</span><span class="slot-tag">disponible</span></div>`;
+  }).join("");
+
+  let actionHtml;
+  if(iOccupyIndex !== -1){
+    actionHtml = `<button class="action btn-release" data-franja="${key}" data-action="release" data-day="${day.key}">Liberar mi plaza de ${title.toLowerCase()}</button>`;
+  } else if(freeIndex !== -1){
+    actionHtml = `<button class="action btn-claim" data-franja="${key}" data-action="claim" data-day="${day.key}">Coger una plaza</button>`;
+  } else {
+    actionHtml = `
+      <button class="action btn-full" disabled>Completo (${occupiedCount}/${slots.length})</button>
+      <p class="request-note">¿Necesitas igualmente una plaza? Escribe a
+        <a href="mailto:${REQUEST_EMAIL_TO}?subject=${encodeURIComponent('Plaza extra Juan March — ' + day.label + ' ' + day.dateLabel + ' (' + title + ')')}">${REQUEST_EMAIL_TO}</a>
+        indicando el día y la franja (${day.label} ${day.dateLabel}, ${title.toLowerCase()}).</p>
+    `;
+  }
+
+  el.innerHTML = `
+    <div class="franja-head">
+      <span class="franja-title">${title}</span>
+      <span class="franja-count">${occupiedCount}/${slots.length} ocupadas</span>
+    </div>
+    <div class="slot-list">${listHtml}</div>
+    ${actionHtml}
+  `;
+  return el;
+}
+
+function renderWeekTabs(){
+  weekTabsEl.innerHTML = "";
+  for(let w = 0; w < WEEKS_VISIBLE; w++){
+    const btn = document.createElement("button");
+    btn.className = "week-tab" + (w === selectedWeekOffset ? " active" : "");
+    btn.dataset.week = w;
+    btn.textContent = weekLabel(w);
+    weekTabsEl.appendChild(btn);
+  }
+}
+
+function renderDayTabs(days, todayKey){
+  dayTabsEl.innerHTML = "";
+  days.forEach(day => {
+    const btn = document.createElement("button");
+    btn.className = "day-tab"
+      + (day.key === selectedDayKey ? " active" : "")
+      + (day.key === todayKey ? " today" : "")
+      + (day.holiday ? " holiday" : "");
+    btn.dataset.key = day.key;
+    btn.innerHTML = `<span class="day-tab-name">${day.shortLabel}</span><span class="day-tab-date">${day.dateLabel}</span>`;
+    dayTabsEl.appendChild(btn);
+  });
+}
+
+function refreshWithCurrentData(){
+  daysRef.once("value").then(snapshot => {
+    const data = snapshot.val();
+    if(!data) return;
+    renderAll(data);
+  });
+}
+
+weekTabsEl.addEventListener("click", e => {
+  const btn = e.target.closest(".week-tab");
+  if(!btn) return;
+  selectedWeekOffset = Number(btn.dataset.week);
+  selectedDayKey = null;
+  refreshWithCurrentData();
+});
+
+dayTabsEl.addEventListener("click", e => {
+  const btn = e.target.closest(".day-tab");
+  if(!btn) return;
+  selectedDayKey = btn.dataset.key;
+  refreshWithCurrentData();
+});
+
+/* ===================== Acciones: coger / liberar ===================== */
+
+contentEl.addEventListener("click", e => {
+  const btn = e.target.closest("button[data-action]");
+  if(!btn) return;
+
+  if(!me){ askName(); return; }
+
+  const dayKey = btn.dataset.day;
+  const franja = btn.dataset.franja;
+  const action = btn.dataset.action;
+
+  const slotsRef = db.ref(`juanmarch/days/${dayKey}/${franja}`);
+
+  slotsRef.transaction(current => {
+    if(!current) return current;
+    const slots = [...current];
+    if(action === "release"){
+      const idx = slots.findIndex(s => s === me);
+      if(idx === -1) return current;
+      slots[idx] = null;
+      return slots;
+    }
+    if(action === "claim"){
+      // Evita que la misma persona coja dos plazas en la misma franja/día
+      if(slots.includes(me)) return current;
+      const idx = slots.findIndex(s => !s);
+      if(idx === -1) return current; // se llenó justo antes
+      slots[idx] = me;
+      return slots;
+    }
+    return current;
+  });
+});
+
+/* Registro del service worker */
+if("serviceWorker" in navigator){
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("service-worker.js").catch(err => {
+      console.warn("No se pudo registrar el service worker:", err);
+    });
+  });
+}
+</script>
+</body>
+</html>
