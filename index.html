@@ -391,8 +391,8 @@ function ensureDaysWindow(){
       if(!result[day.key]){
         const cap = capacityFor(day.date);
         result[day.key] = {
-          manana: Array(cap.manana).fill(null),
-          tarde: Array(cap.tarde).fill(null)
+          manana: Array(cap.manana).fill(""),
+          tarde: Array(cap.tarde).fill("")
         };
       }
     });
@@ -460,7 +460,7 @@ function renderAll(data){
   dayHeadingEl.innerHTML = `${selectedDay.label} <small>${selectedDay.dateLabel}${selectedDay.holiday ? " · Festivo" : ""}</small>`;
 
   const cap = capacityFor(selectedDay.date);
-  const dayData = data[selectedDayKey] || { manana: Array(cap.manana).fill(null), tarde: Array(cap.tarde).fill(null) };
+  const dayData = data[selectedDayKey] || { manana: Array(cap.manana).fill(""), tarde: Array(cap.tarde).fill("") };
 
   contentEl.innerHTML = "";
   if(cap.manana === 0 && cap.tarde === 0){
@@ -583,7 +583,7 @@ contentEl.addEventListener("click", e => {
     if(action === "release"){
       const idx = slots.findIndex(s => s === me);
       if(idx === -1) return current;
-      slots[idx] = null;
+      slots[idx] = "";
       return slots;
     }
     if(action === "claim"){
