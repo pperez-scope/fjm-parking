@@ -1,611 +1,3131 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Parking Juan March</title>
-
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#17322f">
-<link rel="icon" href="icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="P. Juan March">
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Asignación de Técnicos — Scope</title>
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#2E6B66" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <style>
   :root{
-    --asphalt: #17322f;
-    --asphalt-light: #1f403c;
-    --asphalt-panel: #1c3b37;
-    --line-white: #f7f2ec;
-    --line-yellow: #4a9a91;
-    --free-green: #6bcab9;
-    --free-green-glow: rgba(107,202,185,.35);
-    --cone-orange: #e8622c;
-    --muted: #8fada7;
-    --danger: #c2564f;
+    --bg:#FAFAF8;
+    --surface:#FFFFFF;
+    --ink:#1F3B39;
+    --ink-soft:#5C7A77;
+    --line:#E3EEEC;
+    --navy:#2E6B66;
+    --navy-2:#245450;
+    --amber:#E65D2B;
+    --amber-ink:#FFFFFF;
+    --teal:#479F9A;
+    --salmon:#F0AB85;
+    --peach:#F8D5C3;
+    --mint:#E8F4F5;
+    --danger:#C1462F;
+    --ok:#3D7A4E;
+    --radius:10px;
+    --safe-top:env(safe-area-inset-top);
+    --safe-bottom:env(safe-area-inset-bottom);
+    --font-display:'Barlow Condensed',system-ui,sans-serif;
+    --font-body:'Inter',system-ui,-apple-system,sans-serif;
   }
-
-  *{ box-sizing:border-box; }
-
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
   body{
-    margin:0;
-    background:
-      repeating-linear-gradient(0deg, transparent 0 78px, rgba(255,255,255,.02) 78px 80px),
-      var(--asphalt);
-    color: var(--line-white);
-    font-family: 'Inter', sans-serif;
-    min-height:100vh;
-    padding: 32px 20px 80px;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    padding-top:var(--safe-top);
+    padding-bottom:var(--safe-bottom);
+    -webkit-font-smoothing:antialiased;
   }
-
-  .wrap{ max-width: 720px; margin: 0 auto; }
-
-  header{ margin-bottom: 28px; }
-  .title-block{ display:flex; align-items:center; gap:14px; }
-
-  .p-badge{
-    width:56px; height:56px;
-    background: var(--line-white);
-    border-radius: 50%;
-    display:flex; align-items:center; justify-content:center;
-    font-family:'Bebas Neue', sans-serif;
-    font-size: 20px;
-    color: var(--line-yellow);
-    flex-shrink:0;
-    position: relative;
+  @font-face{
+    font-family:'Barlow Condensed';
+    src:local('Barlow Condensed');
   }
+  a{color:inherit;}
+  button{font-family:inherit;}
 
-  h1{
-    font-family:'Bebas Neue', sans-serif;
+  header.app-bar{
+    background:var(--navy);
+    color:#fff;
+    padding:14px 16px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    position:sticky;
+    top:0;
+    z-index:20;
+    border-bottom:3px solid var(--amber);
+  }
+  .brand{
+    font-family:var(--font-display);
+    font-weight:700;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    font-size:20px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .brand img{height:22px;width:auto;display:block;}
+  .brand .divider{width:1px;height:20px;background:rgba(255,255,255,.25);}
+  .brand .app-name{display:flex;flex-direction:column;line-height:1.1;}
+  .brand small{
+    font-family:var(--font-body);
     font-weight:400;
-    letter-spacing: 1px;
-    font-size: 28px;
-    margin:0;
-    line-height:1;
+    text-transform:none;
+    letter-spacing:0;
+    font-size:11px;
+    color:#BFDAD7;
   }
-  h1 span{ color: var(--muted); font-size: 14px; font-family:'Inter'; display:block; margin-top:6px; letter-spacing:0; font-weight:500;}
+  .auth-box{display:flex;align-items:center;gap:10px;font-size:13px;}
+  .btn{
+    border:none;
+    border-radius:8px;
+    padding:8px 14px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    transition:transform .08s ease, opacity .15s ease;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn-amber{background:var(--amber);color:var(--amber-ink);}
+  .btn-outline{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4);}
+  .btn-ghost{background:transparent;color:var(--ink-soft);border:1px solid var(--line);}
+  .btn-danger{background:var(--danger);color:#fff;}
+  .btn-teal{background:var(--teal);color:#fff;}
+  .btn:disabled{opacity:.45;cursor:not-allowed;}
 
-  .me-bar{
-    display:flex; align-items:center; gap:10px;
-    font-size: 14px;
-    color: var(--muted);
-    margin: 20px 0 18px;
+  nav.tabs{
+    display:flex;
+    overflow-x:auto;
+    gap:4px;
+    background:var(--navy-2);
+    padding:0 10px;
+    position:sticky;
+    top:56px;
+    z-index:19;
+    scrollbar-width:none;
   }
-  .me-bar b{ color: var(--line-white); }
-  .me-bar button{
-    background:none; border:1px solid rgba(247,242,236,.25);
-    color: var(--muted); font-size:12px; padding: 5px 10px;
-    border-radius: 4px; cursor:pointer; font-family:'Inter';
+  nav.tabs::-webkit-scrollbar{display:none;}
+  nav.tabs button{
+    background:transparent;
+    color:#C7CFD8;
+    border:none;
+    padding:12px 14px;
+    font-family:var(--font-display);
+    font-size:15px;
+    letter-spacing:.03em;
+    text-transform:uppercase;
+    white-space:nowrap;
+    border-bottom:3px solid transparent;
+    cursor:pointer;
   }
-  .me-bar button:hover{ border-color: var(--line-white); color:var(--line-white); }
+  nav.tabs button.active{color:#fff;border-bottom-color:var(--amber);}
 
-  .status-banner{
-    text-align:center; font-family:'JetBrains Mono', monospace; font-size:12px;
-    color: var(--muted); margin-bottom: 18px;
-  }
-
-  .week-tabs{
-    display:flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;
-  }
-  .week-tab{
-    padding: 8px 14px; border-radius: 100px;
-    border: 1px solid rgba(247,242,236,.2);
-    background: transparent; color: var(--muted);
-    font-family: 'Inter'; font-size: 13px; font-weight: 600; cursor: pointer;
-  }
-  .week-tab.active{ background: var(--cone-orange); border-color: var(--cone-orange); color: #2a1206; }
-
-  .day-tabs{
-    display:flex; gap: 6px; overflow-x: auto; padding-bottom: 8px;
-    margin-bottom: 22px; scrollbar-width: thin;
-  }
-  .day-tab{
-    flex: 0 0 auto; display:flex; flex-direction:column; align-items:center; gap: 2px;
-    padding: 10px 14px; border-radius: 8px;
-    border: 1px solid rgba(247,242,236,.18);
-    background: var(--asphalt-panel); color: var(--muted);
-    font-family:'Inter'; cursor:pointer; min-width: 62px;
-  }
-  .day-tab .day-tab-name{ font-size: 11px; font-weight: 700; letter-spacing: .5px; }
-  .day-tab .day-tab-date{ font-family:'JetBrains Mono', monospace; font-size: 11px; }
-  .day-tab.today{ border-color: var(--cone-orange); }
-  .day-tab.active{ background: var(--line-yellow); border-color: var(--line-yellow); color: var(--asphalt); }
-  .day-tab.active .day-tab-name, .day-tab.active .day-tab-date{ color: var(--asphalt); }
-  .day-tab.holiday{ opacity: .5; }
-
-  .day-heading{
-    font-family:'Bebas Neue', sans-serif;
-    font-size: 22px;
-    letter-spacing: .5px;
-    margin-bottom: 4px;
-  }
-  .day-heading small{
-    display:block;
-    font-family:'Inter';
-    font-size: 12px;
-    color: var(--muted);
-    letter-spacing: 0;
-    margin-top: 2px;
-    font-weight: 500;
-  }
-
-  .closed-card{
-    background: var(--asphalt-panel);
-    border: 1px dashed rgba(247,242,236,.25);
-    border-radius: 10px;
-    padding: 30px 20px;
+  #bannerLibranzas{
+    background:#FDE7E1;
+    border-bottom:2px solid var(--danger);
+    color:#7A2E1D;
+    padding:9px 16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    font-size:13px;
+    font-weight:600;
     text-align:center;
-    color: var(--muted);
-    font-size: 14px;
-    margin-top: 16px;
+    flex-wrap:wrap;
+    position:sticky;
+    top:100px;
+    z-index:18;
   }
-  .closed-card b{ color: var(--line-white); display:block; margin-bottom: 6px; font-size:16px; }
+  #bannerLibranzas button{
+    background:var(--danger);color:#fff;border:none;
+    padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;
+  }
 
-  .franja{
-    background: var(--asphalt-panel);
-    border: 1px solid rgba(247,242,236,.12);
-    border-radius: 10px;
-    padding: 18px 20px;
-    margin-top: 16px;
+  main{padding:16px;max-width:1300px;margin:0 auto;}
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:16px;
+    margin-bottom:14px;
   }
-  .franja-head{
-    display:flex; justify-content:space-between; align-items:baseline; margin-bottom: 12px;
+  h2.section-title{
+    font-family:var(--font-display);
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    font-size:22px;
+    margin:4px 0 14px;
+    color:var(--navy);
   }
-  .franja-title{ font-family:'Bebas Neue'; font-size: 20px; letter-spacing:.5px; }
-  .franja-count{ font-family:'JetBrains Mono', monospace; font-size: 12px; color: var(--muted); }
+  .muted{color:var(--ink-soft);font-size:13px;}
+  .empty-state{
+    text-align:center;
+    padding:30px 16px;
+    color:var(--ink-soft);
+  }
+  .empty-state .eyebrow{
+    font-family:var(--font-display);
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    font-size:13px;
+    color:var(--teal);
+  }
 
-  .slot-list{ display:flex; flex-direction:column; gap: 8px; margin-bottom: 14px; }
-  .slot{
-    display:flex; align-items:center; justify-content:space-between;
-    padding: 10px 12px; border-radius: 6px;
-    background: rgba(0,0,0,.15);
-    font-size: 14px;
+  .segmented{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;width:fit-content;}
+  .segmented button{
+    background:#fff;border:none;padding:9px 14px;font-size:13px;color:var(--ink-soft);
+    cursor:pointer;font-weight:600;
   }
-  .slot.free{ background: rgba(107,202,185,.1); color: var(--free-green); font-weight:600; }
-  .slot.mine{ background: rgba(74,154,145,.22); }
-  .slot .slot-tag{
-    font-family:'JetBrains Mono', monospace; font-size: 11px; color: var(--muted);
-  }
-  .slot.mine .slot-tag{ color: var(--line-yellow); }
+  .segmented button.active{background:var(--navy);color:#fff;}
+  .segmented button+button{border-left:1px solid var(--line);}
 
-  button.action{
-    border:none; padding: 11px 18px; border-radius: 6px;
-    font-family:'Inter'; font-weight:600; font-size: 13px;
-    cursor:pointer; width: 100%; transition: filter .15s ease, transform .1s ease;
+  input,select,textarea{
+    font-family:inherit;
+    font-size:14px;
+    padding:9px 10px;
+    border:1px solid var(--line);
+    border-radius:7px;
+    background:#fff;
+    color:var(--ink);
+    width:100%;
   }
-  button.action:hover{ filter: brightness(1.08); }
-  button.action:active{ transform: scale(.98); }
+  label{font-size:12px;color:var(--ink-soft);display:block;margin-bottom:4px;font-weight:600;}
+  textarea{font-family:inherit;resize:vertical;}
+  .tecnico-checklist{
+    display:flex;flex-direction:column;gap:4px;
+    max-height:260px;overflow-y:auto;
+    border:1px solid var(--line);border-radius:7px;
+    padding:8px 10px;background:#fff;
+  }
+  .check-item-row{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:3px 0;
+  }
+  .check-item-row .check-item{flex:1;min-width:0;}
+  .check-item-row select{width:150px;flex-shrink:0;padding:6px 8px;font-size:12.5px;}
+  .check-item{
+    display:flex;align-items:center;gap:6px;
+    font-size:13px;font-weight:400;color:var(--ink);
+    margin-bottom:0;cursor:pointer;
+  }
+  .check-item input{width:auto;}
+  /* Vista semanal (Sin cubrir / Asignar) */
+  .week-nav{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:14px;gap:10px;
+  }
+  .week-range{
+    font-family:var(--font-display);text-transform:uppercase;letter-spacing:.03em;
+    font-size:17px;color:var(--navy);
+  }
+  .week-grid{
+    display:grid;
+    grid-template-columns:repeat(7,minmax(120px,1fr));
+    gap:8px;
+    overflow-x:auto;
+  }
+  .week-day-col{
+    background:#FBFBF9;
+    border:1px solid var(--line);
+    border-radius:8px;
+    min-height:420px;
+    display:flex;
+    flex-direction:column;
+  }
+  .week-day-col.today{border-color:var(--teal);background:var(--mint);}
+  .week-day-head{
+    font-family:var(--font-display);text-transform:uppercase;letter-spacing:.03em;
+    font-size:12px;color:var(--ink-soft);
+    padding:8px 8px 4px;
+    display:flex;justify-content:space-between;align-items:baseline;
+    border-bottom:1px solid var(--line);
+  }
+  .week-day-head span{font-size:15px;color:var(--navy);font-weight:700;}
+  .week-day-col.today .week-day-head span{color:var(--teal);}
+  .week-day-body{padding:6px;display:flex;flex-direction:column;gap:6px;flex:1;}
+  .week-empty{color:#C6CFCD;font-size:11px;text-align:center;padding:10px 0;}
+  .week-event{
+    position:relative;
+    border-radius:6px;
+    padding:6px 7px;
+    cursor:pointer;
+    border:1px solid var(--line);
+    border-left-width:4px;
+    border-left-style:solid;
+    background:#fff;
+    font-size:11.5px;
+    transition:transform .08s ease;
+  }
+  .week-event:hover{transform:translateY(-1px);}
+  .week-event.sin-cubrir{border-left-style:dashed;background:#FBFBF9;}
+  .week-event.selected{outline:2px solid var(--navy);}
+  .week-event-time{display:block;font-weight:700;color:var(--ink-soft);font-size:10px;}
+  .week-event-title{display:block;font-weight:600;color:var(--ink);line-height:1.25;}
+  .week-event-tecnicos{display:block;font-size:10px;color:var(--teal);margin-top:2px;}
+  .week-event-pendiente{
+    display:inline-block;margin-top:2px;
+    font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;
+    color:var(--danger);background:#FDE7E1;
+    padding:1px 5px;border-radius:999px;
+  }
 
-  .btn-claim{ background: var(--free-green); color: #0c2422; }
-  .btn-release{ background: var(--cone-orange); color: #2a1206; }
-  .btn-full{ background: rgba(255,255,255,.06); color: var(--muted); cursor:not-allowed; }
-  .request-note{
-    margin: 10px 0 0;
-    font-size: 13px;
-    line-height: 1.5;
-    color: var(--muted);
-  }
-  .request-note a{ color: var(--cone-orange); font-weight:600; text-decoration: none; }
-  .request-note a:hover{ text-decoration: underline; }
+  .field{margin-bottom:12px;}
+  .row{display:flex;gap:10px;flex-wrap:wrap;}
+  .row > .field{flex:1;min-width:140px;}
+  .row-compact{margin-bottom:8px;}
+  .row-compact > .field{margin-bottom:0;}
 
-  footer{
-    text-align:center; margin-top: 40px; font-size: 12px;
-    color: var(--muted); font-family:'JetBrains Mono', monospace;
+  .opciones-avanzadas{
+    margin:2px 0 12px;
+    border:1px dashed var(--line);
+    border-radius:8px;
+    padding:0 12px;
   }
+  .opciones-avanzadas[open]{padding-bottom:10px;}
+  .opciones-avanzadas summary{
+    cursor:pointer;
+    padding:9px 0;
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--teal);
+    list-style:none;
+  }
+  .opciones-avanzadas summary::-webkit-details-marker{display:none;}
+  .opciones-avanzadas summary::before{content:"▸ ";}
+  .opciones-avanzadas[open] summary::before{content:"▾ ";}
+  .opciones-avanzadas .row{margin-top:6px;}
 
   .modal-overlay{
-    position:fixed; inset:0; background: rgba(0,0,0,.6);
-    display:flex; align-items:center; justify-content:center;
-    z-index: 50; padding:20px;
+    position:fixed;
+    inset:0;
+    background:rgba(27,36,48,.6);
+    z-index:60;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:5vh 16px;
+    overflow-y:auto;
   }
-  .modal{
-    background: var(--asphalt-light); border: 2px solid var(--line-yellow);
-    border-radius: 10px; padding: 28px; max-width: 360px; width:100%;
+  .modal-box{
+    background:#fff;
+    border-radius:12px;
+    padding:18px 20px 20px;
+    max-width:520px;
+    width:100%;
+    box-shadow:0 24px 60px rgba(0,0,0,.35);
   }
-  .modal h2{ font-family:'Bebas Neue'; font-size:24px; margin: 0 0 6px; font-weight:400; letter-spacing:.5px; }
-  .modal p{ color: var(--muted); font-size: 13px; margin: 0 0 18px; }
-  .modal input{
-    width:100%; padding: 12px; border-radius:6px; border: 1px solid rgba(247,242,236,.2);
-    background: var(--asphalt); color: var(--line-white); font-family:'Inter'; font-size:15px;
-    margin-bottom: 14px;
-  }
-  .modal input:focus{ outline: 2px solid var(--line-yellow); }
-  .modal button{
-    width:100%; padding: 12px; border:none; border-radius:6px;
-    background: var(--line-yellow); color: var(--asphalt); font-weight:700; cursor:pointer; font-size:14px;
+  @media (max-width:600px){
+    .modal-overlay{padding:0;align-items:stretch;}
+    .modal-box{border-radius:0;max-width:none;min-height:100%;}
   }
 
-  .hidden{ display:none !important; }
+  /* Lista de eventos sin cubrir */
+  .event-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    padding:12px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .event-row:last-child{border-bottom:none;}
+  .event-fecha{
+    font-family:var(--font-display);
+    font-size:15px;
+    color:var(--teal);
+    min-width:120px;
+  }
+  .event-titulo{font-weight:600;font-size:14px;}
+  .event-cal{font-size:12px;color:var(--ink-soft);}
+
+  /* Chips técnico */
+  .chip{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background:var(--navy-2);
+    color:#fff;
+    padding:4px 10px 4px 4px;
+    border-radius:999px;
+    font-size:12.5px;
+    margin:2px 4px 2px 0;
+  }
+  .chip .avatar{
+    width:20px;height:20px;border-radius:50%;
+    background:var(--amber);color:var(--amber-ink);
+    display:flex;align-items:center;justify-content:center;
+    font-size:10px;font-weight:700;
+  }
+  .chip button{
+    background:none;border:none;color:#B7C0CC;cursor:pointer;
+    font-size:14px;line-height:1;padding:0 2px;
+  }
+
+  /* Vista técnico - grid mensual */
+  .month-grid{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:4px;
+  }
+  .day-cell{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:6px;
+    min-height:96px;
+    padding:5px;
+    font-size:11px;
+    position:relative;
+  }
+  .day-num{font-weight:700;color:var(--ink-soft);font-size:10px;}
+  .day-cell-editable{cursor:pointer;transition:outline .1s ease;}
+  .day-cell-editable:hover{outline:2px solid var(--teal);outline-offset:-2px;}
+  .day-cell.tiene-evento{background:#FDFCFA;border-color:var(--amber);}
+  .day-cell.ausencia-libranza{background:#EDEDED;}
+  .day-cell.ausencia-permiso{background:#FDE7E1;}
+  .day-cell.ausencia-vacaciones{background:#DFEEF0;}
+  .day-cell.ausencia-oficina{background:#FBF2D9;}
+  .day-cell.ausencia-teletrabajo{background:#DEEAF6;}
+  .day-cell.ausencia-manual{background:#EEE9FA;}
+  .day-cell .tag{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;}
+
+  /* Bloque de turno: horario grande e inequívoco (entrada → salida), mini línea de tiempo y descanso aparte */
+  .turno-block{
+    background:#fff;
+    border:1px solid var(--line);
+    border-left-width:4px;
+    border-left-style:solid;
+    border-radius:6px;
+    padding:5px 7px 6px;
+    margin-bottom:5px;
+    box-shadow:0 1px 2px rgba(0,0,0,.05);
+  }
+  .turno-block:last-child{margin-bottom:0;}
+  .turno-block.turno-defecto{
+    border-left-style:dashed;
+    background:#FDFBF4;
+    box-shadow:none;
+    opacity:.85;
+  }
+  .turno-horario{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:14px;
+    letter-spacing:.02em;
+    color:var(--navy);
+    line-height:1.15;
+  }
+  .turno-acto-hora{
+    font-size:9.5px;
+    font-weight:600;
+    color:var(--amber-ink);
+    background:var(--amber);
+    display:inline-block;
+    padding:1px 5px;
+    border-radius:4px;
+    margin-top:2px;
+  }
+  .turno-cliente{
+    font-size:10.5px;
+    font-weight:600;
+    color:var(--ink);
+    margin-top:3px;
+    line-height:1.25;
+  }
+  .turno-tipo{
+    display:inline-block;
+    margin-top:3px;
+    font-size:9px;
+    font-weight:700;
+    letter-spacing:.02em;
+    text-transform:uppercase;
+    color:var(--teal);
+    background:var(--mint);
+    border-radius:4px;
+    padding:1px 5px;
+  }
+  .turno-descanso{
+    font-size:9.5px;
+    color:var(--ink-soft);
+    margin-top:3px;
+  }
+  .turno-nota{
+    font-size:9.5px;
+    color:var(--ink-soft);
+    margin-top:3px;
+    font-style:italic;
+  }
+  .turno-lugar{
+    font-size:9.5px;
+    font-weight:600;
+    color:var(--navy);
+    margin-top:3px;
+  }
+  .turno-timeline{
+    position:relative;
+    height:5px;
+    background:#EAE8E2;
+    border-radius:3px;
+    margin:5px 0 1px;
+    overflow:hidden;
+  }
+  .turno-timeline-bar{
+    position:absolute;top:0;bottom:0;
+    background:var(--teal);
+    border-radius:3px;
+  }
+  .day-total-horas{
+    margin-top:5px;padding-top:4px;
+    border-top:1px dashed var(--line);
+    font-size:10.5px;font-weight:700;color:var(--teal);text-align:right;
+  }
+  .week-total-cell{
+    background:var(--mint);
+    border:1px solid var(--line);
+    border-radius:6px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    font-family:var(--font-display);font-weight:700;font-size:14px;
+    color:var(--teal);min-height:96px;text-align:center;
+  }
+  .week-total-cell.excede{background:#FDE7E1;color:var(--danger);}
+  .week-total-max{font-family:var(--font-body);font-weight:600;font-size:9.5px;color:var(--ink-soft);}
+  .week-total-cell.excede .week-total-max{color:var(--danger);}
+  .periodo-total-footer{
+    text-align:right;
+    font-family:var(--font-display);
+    text-transform:uppercase;letter-spacing:.03em;
+    font-size:15px;color:var(--navy);
+    padding:6px 4px 0;
+  }
+  .periodo-total-footer strong{color:var(--amber);font-size:17px;}
+  .periodo-total-max{font-family:var(--font-body);text-transform:none;letter-spacing:0;font-size:12px;color:var(--ink-soft);}
+  .periodo-total-footer.excede strong{color:var(--danger);}
+  .periodo-total-aviso{
+    display:inline-block;margin-left:8px;
+    background:var(--danger);color:#fff;
+    font-family:var(--font-body);text-transform:none;letter-spacing:0;
+    font-size:11px;font-weight:700;
+    padding:2px 8px;border-radius:999px;
+  }
+  .weekday-label{
+    text-align:center;font-size:10px;font-weight:700;text-transform:uppercase;
+    color:var(--ink-soft);padding-bottom:4px;
+  }
+
+  /* Vista general por colores */
+  .general-table-wrap{
+    overflow-x:auto;
+    overflow-y:auto;
+    max-height:72vh;
+    border:1px solid var(--line);
+    border-radius:8px;
+  }
+  table.general-table{
+    border-collapse:separate;
+    border-spacing:0;
+    width:100%;
+    table-layout:fixed;
+    font-size:10.5px;
+  }
+  .col-tecnico{width:140px;}
+  table.general-table th, table.general-table td{
+    box-shadow:inset -1px -1px 0 0 var(--line);
+    padding:3px 2px;
+    text-align:center;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  table.general-table th{background:var(--navy);color:#fff;font-weight:600;position:sticky;top:0;z-index:3;}
+  table.general-table th.th-tecnico{position:sticky;left:0;top:0;z-index:4;}
+  table.general-table th .th-letra{
+    display:block;font-size:8.5px;font-weight:700;letter-spacing:.04em;
+    color:#B7C7C4;text-transform:uppercase;line-height:1.3;
+  }
+  table.general-table th .th-num{display:block;font-size:11px;line-height:1.3;}
+  table.general-table th.col-finde{background:var(--navy-2);}
+  table.general-table th.col-finde .th-letra{color:var(--amber);}
+  table.general-table td.tecnico-name{
+    text-align:left;font-weight:700;position:sticky;left:0;z-index:1;
+    background:#fff;font-size:10.5px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2;
+    box-shadow:inset -2px 0 0 0 var(--navy),inset 0 -1px 0 0 var(--line);
+  }
+  table.general-table tr.fila-par td{background:#F4F6F5;}
+  table.general-table tr.fila-par td.tecnico-name{background:#EAEFED;}
+  table.general-table tr:hover td{background:#FCF0DE;}
+  table.general-table tr:hover td.tecnico-name{background:var(--amber);color:#fff;}
+  table.general-table td.col-finde{background:#E2E2E2;}
+  table.general-table tr.fila-par td.col-finde{background:#D6D6D6;}
+  .celda-color{width:100%;height:20px;border-radius:4px;display:block;}
+  @media (max-width:700px){
+    table.general-table{table-layout:auto;min-width:900px;}
+    .col-tecnico{width:auto;}
+  }
+
+  .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:12px;}
+  .legend-item{display:flex;align-items:center;gap:5px;}
+  .legend-swatch{width:12px;height:12px;border-radius:3px;display:inline-block;}
+
+  footer{
+    text-align:center;padding:24px 12px;color:var(--ink-soft);font-size:11px;
+  }
+  .toast{
+    position:fixed;bottom:calc(20px + var(--safe-bottom));left:50%;transform:translateX(-50%);
+    background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;
+    font-size:13px;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.25);
+    opacity:0;pointer-events:none;transition:opacity .25s ease;
+  }
+  .toast.show{opacity:1;}
+  .hidden{display:none !important;}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
 
-<div class="wrap">
-  <header>
-    <div class="title-block">
-      <div class="p-badge">FJM</div>
-      <h1>Parking Juan March<span>2 plazas mañana · 3 plazas tarde · L-V. Sábados 3 mañana</span></h1>
+<header class="app-bar">
+  <div class="brand">
+    <img src="icons/logo-scope.png" alt="Scope Producciones" />
+    <div class="divider"></div>
+    <div class="app-name">Asignación<small>Técnicos</small></div>
+  </div>
+  <div class="auth-box" id="authBox">
+    <span class="muted" style="color:#C7CFD8;">Cargando…</span>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="sincubrir" class="active">Sin cubrir</button>
+  <button data-tab="asignar">Calendarios</button>
+  <button data-tab="tecnico">Vista técnico</button>
+  <button data-tab="general">Vista general</button>
+  <button data-tab="ausencias">Otras asignaciones</button>
+  <button data-tab="admin" id="tabAdminBtn" class="hidden">Admin</button>
+</nav>
+
+<div id="bannerLibranzas" class="hidden"></div>
+
+<main>
+
+  <!-- SIN CUBRIR -->
+  <section id="view-sincubrir">
+    <h2 class="section-title">Eventos sin cubrir</h2>
+    <div class="card" id="sincubrirList">
+      <div class="empty-state"><span class="eyebrow">Sin datos aún</span><p>Sincroniza el calendario desde la pestaña Admin.</p></div>
     </div>
-  </header>
+  </section>
 
-  <div class="me-bar">
-    Conectado como <b id="meLabel">—</b>
-    <button id="changeMeBtn">cambiar</button>
-  </div>
+  <!-- ASIGNACIONES -->
+  <section id="view-asignar" class="hidden">
+    <h2 class="section-title">Calendarios</h2>
+    <div class="card">
+      <div class="row" style="align-items:flex-end;">
+        <div class="field">
+          <label>Vista</label>
+          <div class="segmented" id="asignacionesModoSwitch">
+            <button data-modo="semana" class="active">Semana</button>
+            <button data-modo="mes">Mes</button>
+          </div>
+        </div>
+        <div class="field hidden" id="mesAsignacionesField">
+          <label>Mes</label>
+          <input type="month" id="mesAsignaciones" />
+        </div>
+      </div>
+    </div>
+    <div class="card" id="asignarWeek"></div>
+    <div class="modal-overlay hidden" id="asignarDetalleCard">
+      <div class="modal-box">
+        <div id="asignarDetalle"></div>
+      </div>
+    </div>
+  </section>
 
-  <div class="status-banner" id="connBanner">conectando…</div>
+  <!-- VISTA TÉCNICO -->
+  <section id="view-tecnico" class="hidden">
+    <h2 class="section-title">Vista por técnico</h2>
+    <div class="card">
+      <div class="row">
+        <div class="field">
+          <label>Técnico</label>
+          <select id="selectTecnico"></select>
+        </div>
+        <div class="field">
+          <label>Vista</label>
+          <div class="segmented" id="tecnicoModoSwitch">
+            <button data-modo="semana" class="active">Semana</button>
+            <button data-modo="mes">Mes</button>
+          </div>
+        </div>
+        <div class="field" id="mesTecnicoField">
+          <label>Mes</label>
+          <input type="month" id="mesTecnico" />
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div id="tecnicoGrid"></div>
+    </div>
+    <div class="card hidden" id="editorDiaTecnicoCard">
+      <div id="editorDiaTecnicoContent"></div>
+    </div>
+  </section>
 
-  <div class="week-tabs" id="weekTabs"></div>
-  <div class="day-tabs" id="dayTabs"></div>
+  <!-- VISTA GENERAL -->
+  <section id="view-general" class="hidden">
+    <h2 class="section-title">Vista general</h2>
+    <div class="card">
+      <div class="field" style="max-width:220px;">
+        <label>Mes</label>
+        <input type="month" id="mesGeneral" />
+      </div>
+    </div>
+    <div class="card">
+      <div class="general-table-wrap">
+        <div id="generalTable"></div>
+      </div>
+      <div class="legend" id="generalLegend"></div>
+    </div>
+  </section>
 
-  <div id="dayHeading" class="day-heading"></div>
-  <div id="content"></div>
+  <!-- AUSENCIAS -->
+  <section id="view-ausencias" class="hidden">
+    <h2 class="section-title">Otras asignaciones</h2>
+    <div class="card hidden" id="libranzasPendientesCard">
+      <h3 style="margin:0 0 10px;color:var(--danger);font-family:var(--font-display);text-transform:uppercase;letter-spacing:.03em;font-size:16px;">Libranzas compensatorias pendientes</h3>
+      <div id="libranzasPendientesList"></div>
+    </div>
+    <div class="card" id="ausenciasForm">
+      <p class="muted">Inicia sesión como administrador para añadir o quitar ausencias.</p>
+    </div>
+    <div class="card">
+      <div class="field">
+        <label>Filtrar por técnico</label>
+        <select id="selectTecnicoAusencias"></select>
+      </div>
+      <div id="ausenciasList"></div>
+    </div>
+  </section>
 
-  <footer>puedes reservar y liberar plazas hasta con 4 semanas de antelación</footer>
-</div>
+  <!-- ADMIN -->
+  <section id="view-admin" class="hidden">
+    <h2 class="section-title">Administración</h2>
+    <div class="card">
+      <p class="muted" style="margin-top:0;">Sincroniza los eventos de los calendarios de cliente con la app. Hazlo cada vez que abras la app para gestionar asignaciones.</p>
+      <button class="btn btn-teal" id="btnSync">Sincronizar eventos de Calendar</button>
+      <p class="muted" id="syncStatus" style="white-space:pre-line;"></p>
+    </div>
+    <div class="card">
+      <p class="muted" style="margin-top:0;">Carga inicial de la lista de técnicos (solo hace falta una vez).</p>
+      <button class="btn btn-outline" style="color:var(--ink);border-color:var(--line);" id="btnSeedTecnicos">Cargar técnicos iniciales</button>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 8px;color:var(--navy);font-family:var(--font-display);text-transform:uppercase;letter-spacing:.03em;font-size:16px;">Calendarios</h3>
+      <p class="muted" style="margin-top:0;">Añade aquí un nuevo calendario de Google (el ID lo encuentras en Google Calendar → los tres puntos junto al calendario → Configuración y uso compartido → Integrar calendario).</p>
+      <div class="row row-compact">
+        <div class="field">
+          <label>Nombre a mostrar</label>
+          <input type="text" id="nuevoCalNombre" placeholder="Ej: Teatro Circo Price">
+        </div>
+        <div class="field">
+          <label>ID de calendario de Google</label>
+          <input type="text" id="nuevoCalId" placeholder="abc123@group.calendar.google.com">
+        </div>
+      </div>
+      <label style="display:flex;align-items:center;gap:6px;margin-bottom:10px;">
+        <input type="checkbox" id="nuevoCalSoloLectura" style="width:auto;">
+        Es de solo lectura (calendario importado por suscripción, sin permiso para escribir)
+      </label>
+      <button class="btn btn-amber" id="btnAnadirCalendario">Añadir calendario</button>
+      <p class="muted" id="calendarioStatus"></p>
+      <hr style="border:none;border-top:1px solid var(--line);margin:16px 0;">
+      <div id="calendariosList"></div>
+      <button class="btn btn-outline" style="color:var(--ink);border-color:var(--line);margin-top:10px;" id="btnSeedCalendarios">Cargar calendarios iniciales (Juan March, Ateneo, Producción Scope)</button>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 8px;color:var(--navy);font-family:var(--font-display);text-transform:uppercase;letter-spacing:.03em;font-size:16px;">Publicación de semanas para técnicos</h3>
+      <p class="muted" style="margin-top:0;">Los técnicos solo ven, en su vista de solo lectura, las semanas pasadas, la actual y la siguiente. A partir del sábado se desbloquea una semana más automáticamente. Aquí puedes publicar alguna semana extra antes de tiempo si hace falta.</p>
+      <div id="publicacionSemanasList"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 8px;color:var(--navy);font-family:var(--font-display);text-transform:uppercase;letter-spacing:.03em;font-size:16px;">Informes de servicios</h3>
+      <p class="muted" style="margin-top:0;">Genera un Excel con un formato parecido al que usas ahora a mano, a partir de los eventos y asignaciones ya cargados en la app. Por ahora, solo para el calendario de Fundación Juan March.</p>
+      <p class="muted">El informe solo puede incluir los meses que ya se han sincronizado con Google Calendar (normalmente, de hoy en adelante). Los meses pasados no aparecerán a menos que se hayan sincronizado antes.</p>
+      <button class="btn btn-amber" id="btnInformeJuanMarch">Descargar informe (Fundación Juan March)</button>
+      <p class="muted" id="informeStatus"></p>
+    </div>
+  </section>
 
-<div class="modal-overlay" id="modalOverlay">
-  <div class="modal">
-    <h2>¿Quién eres?</h2>
-    <p>Se recordará en este navegador.</p>
-    <input type="text" id="nameInput" placeholder="Tu nombre" autocomplete="off">
-    <button id="nameSubmit">Entrar</button>
-  </div>
-</div>
+</main>
 
-<!-- Firebase (compat SDK) -->
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<footer>Uso interno — Scope Producciones</footer>
+<div class="toast" id="toast"></div>
 
-<script>
-/* =========================================================
-   1) FIREBASE — proyecto propio e independiente para esta app
-   ========================================================= */
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+import {
+  getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+import {
+  getDatabase, ref, onValue, set, update, remove, get
+} from "https://www.gstatic.com/firebasejs/10.13.0/firebase-database.js";
+
+/* ---------- CONFIG ---------- */
 const firebaseConfig = {
-  apiKey: "AIzaSyCe7-D3Qp0gFx0OlKN-iF2Ytaf79_4Y_34",
-  authDomain: "juanmarch-parking.firebaseapp.com",
-  databaseURL: "https://juanmarch-parking-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "juanmarch-parking",
-  storageBucket: "juanmarch-parking.firebasestorage.app",
-  messagingSenderId: "687257874133",
-  appId: "1:687257874133:web:fc3ea3af2108d0d70b7c5c"
+  apiKey: "AIzaSyBOtANAO7Cew62kTR4BfA3SnPgg7qTqyt8",
+  authDomain: "asignacion-tecnicos-scope.firebaseapp.com",
+  databaseURL: "https://asignacion-tecnicos-scope-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "asignacion-tecnicos-scope",
+  storageBucket: "asignacion-tecnicos-scope.firebasestorage.app",
+  messagingSenderId: "854374021026",
+  appId: "1:854374021026:web:b50fd457b6e2a88db824fb"
 };
 
-/* =========================================================
-   2) Email de contacto para pedir una plaza extra cuando no queden libres
-   ========================================================= */
-const REQUEST_EMAIL_TO = "pperez@scopeproducciones.com";
+// Emails con permiso de escritura (añadir aquí a tu compañero cuando toque).
+const ADMIN_EMAILS = ["pperez@scopeproducciones.com"];
 
-/* =========================================================
-   3) PLAZAS DISPONIBLES POR FRANJA
-   ========================================================= */
-function capacityFor(date){
-  const dow = date.getDay(); // 0=domingo ... 6=sábado
-  if(isHoliday(date)) return { manana: 0, tarde: 0 };
-  if(dow >= 1 && dow <= 5) return { manana: 2, tarde: 3 }; // lunes a viernes
-  if(dow === 6) return { manana: 3, tarde: 0 };            // sábado
-  return { manana: 0, tarde: 0 };                          // domingo
-}
+// Semilla inicial de calendarios (para el botón "Cargar calendarios iniciales" en Admin).
+// A partir de ahora, los calendarios se gestionan y se guardan en Firebase, no aquí.
+const CALENDARIOS_INICIALES = {
+  juanmarch: { nombre: "Fundación Juan March", tipo: "google", calendarId: "9ifm1tnjs47e8l5a1kc7stt9lc@group.calendar.google.com" },
+  ateneo: { nombre: "Ateneo", tipo: "google", calendarId: "8dd4dbfabee5e2c71c022345788b2505171da4ad2c0778417c2bade4a444845d@group.calendar.google.com" },
+  icalExterno: { nombre: "Producción Scope", tipo: "google", calendarId: "elbsngara0lfeufikgje3d6o5j8sbv08@import.calendar.google.com", soloLectura: true }
+};
+let CALENDARIOS = {};
 
-/* =========================================================
-   4) FESTIVOS — Comunidad de Madrid + municipio de Madrid.
-   Hay que actualizar esta lista cada año (suelen aprobarse en
-   septiembre/octubre del año anterior). Formato: "YYYY-MM-DD".
-   ========================================================= */
-const HOLIDAYS = [
-  // 2026 — Comunidad de Madrid + festivos locales de Madrid capital
-  "2026-01-01", // Año Nuevo
-  "2026-01-06", // Epifanía del Señor
-  "2026-04-02", // Jueves Santo
-  "2026-04-03", // Viernes Santo
-  "2026-05-01", // Fiesta del Trabajo
-  "2026-05-02", // Fiesta de la Comunidad de Madrid
-  "2026-05-15", // San Isidro (local Madrid capital)
-  "2026-08-15", // Asunción de la Virgen
-  "2026-10-12", // Fiesta Nacional de España
-  "2026-11-02", // Traslado de Todos los Santos
-  "2026-11-09", // Ntra. Sra. de la Almudena (local Madrid capital)
-  "2026-12-07", // Traslado del Día de la Constitución
-  "2026-12-08", // Inmaculada Concepción
-  "2026-12-25", // Navidad
+const TECNICOS_INICIALES = [
+  "Álvaro Caletrio","Helena Trigueros","Carlota Falcó","Maca Cervantes","Marta Muñoz",
+  "Laura Rubio","Carlota Guzmán","Simón Rey","Javier López","Emi García","Dani Calzado",
+  "Hugo Ramos","Patricia Pérez de la Manga","Jose Sevilla","Sergio Salas","Juanma Paz",
+  "Cristina Linaje","Ángela San Martín","Manuel Carbajo","Santiago Alonso","Joan Bardolet",
+  "Joaquín Martín","Irene Álvarez"
 ];
 
-function isHoliday(date){
-  return HOLIDAYS.includes(toDateKey(date));
+// Orden y nombre corto (sin apellidos) para la vista general, tal como se usa en el cuadrante
+const ORDEN_VISTA_GENERAL = [
+  { nombre:"Cristina Linaje", corto:"CRISTINA" },
+  { nombre:"Manuel Carbajo", corto:"MANUEL" },
+  { nombre:"Juanma Paz", corto:"JUANMA" },
+  { nombre:"Ángela San Martín", corto:"ÁNGELA" },
+  { nombre:"Hugo Ramos", corto:"HUGO" },
+  { nombre:"Sergio Salas", corto:"SERGIO" },
+  { nombre:"Santiago Alonso", corto:"SANTI" },
+  { nombre:"Joan Bardolet", corto:"JOAN" },
+  { nombre:"Jose Sevilla", corto:"JOSÉ" },
+  { nombre:"Maca Cervantes", corto:"MACARENA" },
+  { nombre:"Carlota Guzmán", corto:"CARLOTA G." },
+  { nombre:"Carlota Falcó", corto:"CARLOTA F." },
+  { nombre:"Laura Rubio", corto:"LAURA" },
+  { nombre:"Marta Muñoz", corto:"MARTA" },
+  { nombre:"Patricia Pérez de la Manga", corto:"PATRI" },
+  { nombre:"Simón Rey", corto:"SIMÓN" },
+  { nombre:"Dani Calzado", corto:"DANI" },
+  { nombre:"Emi García", corto:"EMI" },
+  { nombre:"Javier López", corto:"JAVIER" },
+  { nombre:"Álvaro Caletrio", corto:"ÁLVARO" },
+  { nombre:"Helena Trigueros", corto:"HELENA" },
+  { nombre:"Irene Álvarez", corto:"IRENE" },
+  { nombre:"Joaquín Martín", corto:"JOAQUÍN" }
+];
+function nombreCortoGeneral(nombreCompleto){
+  return ORDEN_VISTA_GENERAL.find(e=> e.nombre===nombreCompleto)?.corto || nombreCompleto;
+}
+function ordenGeneralIndex(nombreCompleto){
+  const i = ORDEN_VISTA_GENERAL.findIndex(e=> e.nombre===nombreCompleto);
+  return i===-1 ? 999 : i;
 }
 
-/* ===================== Lógica de fechas ===================== */
-
-function mondayOfWeek(weekOffset = 0, date = new Date()){
-  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  const dayNum = d.getDay() || 7;
-  d.setDate(d.getDate() - (dayNum - 1) + (weekOffset * 7));
-  return d;
+/* ---------- Jornada y calendario laboral (Comunidad de Madrid) ---------- */
+const HORAS_SEMANALES_DEFECTO = 40;
+const HORAS_SEMANALES_ESPECIAL = {
+  "Cristina Linaje": 35,
+  "Patricia Pérez de la Manga": 30
+};
+function horasSemanalesTecnico(nombre){
+  return HORAS_SEMANALES_ESPECIAL[nombre] ?? HORAS_SEMANALES_DEFECTO;
 }
 
-function toDateKey(d){
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+// Festivos autonómicos/nacionales de la Comunidad de Madrid (Decreto 75/2025) más los 2 festivos
+// locales de Madrid capital (San Isidro 15/mayo y Virgen de la Almudena 9/noviembre).
+const FESTIVOS_MADRID = {
+  2026: ["2026-01-01","2026-01-06","2026-04-02","2026-04-03","2026-05-01","2026-05-02",
+         "2026-05-15","2026-08-15","2026-10-12","2026-11-02","2026-11-09","2026-12-07",
+         "2026-12-08","2026-12-25"]
+};
+function esDiaLaborable(date){
+  const dow = date.getDay(); // 0=domingo, 6=sábado
+  if(dow===0 || dow===6) return false;
+  const festivosAno = FESTIVOS_MADRID[date.getFullYear()] || [];
+  return !festivosAno.includes(isoDate(date));
+}
+function diasLaborablesEnRango(inicio, fin){
+  let count = 0;
+  let d = new Date(inicio);
+  while(d <= fin){
+    if(esDiaLaborable(d)) count++;
+    d.setDate(d.getDate()+1);
+  }
+  return count;
+}
+/* Máximo de horas para un técnico en un rango de fechas, proporcional a los días laborables
+   (calendario laboral de la Comunidad de Madrid) dentro de ese rango. */
+function horasMaximasTecnico(nombre, inicio, fin){
+  const dias = diasLaborablesEnRango(inicio, fin);
+  return horasSemanalesTecnico(nombre) / 5 * dias;
 }
 
-const DAY_LABELS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
-const DAY_LABELS_SHORT = ["LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB", "DOM"];
-const WEEKS_VISIBLE = 4;
+const MARKER_START = "--- Técnicos asignados (no editar a mano, se actualiza solo) ---";
+const MARKER_END = "--- fin técnicos ---";
 
-function weekDays(weekOffset){
-  const monday = mondayOfWeek(weekOffset);
-  const days = [];
-  for(let i = 0; i < 7; i++){
-    const d = new Date(monday);
-    d.setDate(monday.getDate() + i);
-    days.push({
-      key: toDateKey(d),
-      date: d,
-      label: DAY_LABELS[i],
-      shortLabel: DAY_LABELS_SHORT[i],
-      dateLabel: `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`,
-      holiday: isHoliday(d)
+const COLOR_PALETTE = ["#E65D2B","#479F9A","#F0AB85","#2E6B66","#C77A4E","#7FBFB9","#B0533C","#5C8F8B"];
+const AUSENCIA_COLORS = { libranza:"#A9D8B0", permiso:"#E08A6E", vacaciones:"#E8A79C", oficina:"#C9A227", manual:"#8F7CC7", teletrabajo:"#5C8FBF" };
+const AUSENCIA_LABELS = { libranza:"Libranza", permiso:"Permiso", vacaciones:"Vacaciones", oficina:"Oficina Scope", manual:"Asignación manual", teletrabajo:"Teletrabajo" };
+const AUSENCIA_HORARIO_DEFECTO = { oficina:"09:00–14:00 y 15:00–18:00" };
+
+// Horario de Oficina Scope que se asigna por defecto entre semana cuando el técnico no tiene
+// ningún evento, ausencia u otra asignación explícita ese día.
+const OFICINA_DEFECTO_ESPECIAL = {
+  "Cristina Linaje": "09:00–16:00",
+  "Patricia Pérez de la Manga": "09:00–15:00"
+};
+// Personal externo/esporádico: no se les asigna Oficina Scope por defecto.
+const SIN_OFICINA_DEFECTO = ["Joaquín Martín","Irene Álvarez","Laura Rubio"];
+function horarioOficinaDefecto(nombreTecnico){
+  return OFICINA_DEFECTO_ESPECIAL[nombreTecnico] || AUSENCIA_HORARIO_DEFECTO.oficina;
+}
+function parseIsoLocal(fechaIso){
+  const [y,m,d] = fechaIso.split("-").map(Number);
+  return new Date(y, m-1, d);
+}
+
+// Lugar de trabajo por defecto y salas disponibles según el calendario de origen del evento.
+const LUGAR_DEFECTO_CALENDARIO = { juanmarch: "Fundación Juan March", ateneo: "Ateneo" };
+const SALAS_CALENDARIO = {
+  juanmarch: ["Auditorio","Salón Azul","Sala de ensayos","Sala exposiciones","Hall -1","Hall 2ª","Cafetería","Aula 2ª","Pecera"],
+  ateneo: ["Cátedra Mayor","Biblioteca","Pecera Biblioteca","Pérez Galdós","Ramón y Cajal","Úbeda","Larra","Cacharrería","Anselma","Cantina"]
+};
+function lugarDefectoCalendario(claveCal){ return LUGAR_DEFECTO_CALENDARIO[claveCal] || ""; }
+function salasDeCalendario(claveCal){ return SALAS_CALENDARIO[claveCal] || []; }
+
+const TIPOS_ASIGNACION = [
+  "VÍDEO","REALIZACIÓN","SONIDO","LUCES","TCO SUPERVISOR","TCO AUDIOVISUAL",
+  "VÍDEO/LUCES","OP. CAM","FOTO","PRODUCCIÓN","EDICIÓN","ADMINISTRACIÓN"
+];
+
+/* ---------- INIT ---------- */
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+const provider = new GoogleAuthProvider();
+provider.addScope("https://www.googleapis.com/auth/calendar.events");
+provider.setCustomParameters({ login_hint: ADMIN_EMAILS[0], prompt: "consent" });
+
+let currentUser = null;
+let accessToken = null;
+let isAdmin = false;
+
+let STATE = { tecnicos:{}, eventos:{}, asignaciones:{}, ausencias:{}, configuracion:{} };
+
+/* ---------- HELPERS ---------- */
+function slugify(str){
+  return str.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
+    .replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"");
+}
+function initials(nombre){
+  return nombre.split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+}
+function colorFor(key){
+  let hash=0;
+  for(let i=0;i<key.length;i++) hash = key.charCodeAt(i) + ((hash<<5)-hash);
+  return COLOR_PALETTE[Math.abs(hash) % COLOR_PALETTE.length];
+}
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"), 2600);
+}
+function fmtFecha(iso){
+  const d = new Date(iso);
+  return d.toLocaleDateString("es-ES", { weekday:"short", day:"2-digit", month:"short" });
+}
+function isoDate(d){
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,"0");
+  const day = String(d.getDate()).padStart(2,"0");
+  return `${y}-${m}-${day}`;
+}
+function escapeRegex(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"); }
+
+/* Semana (lunes a domingo) */
+function startOfWeek(d){
+  const date = new Date(d);
+  const dow = (date.getDay()+6)%7; // lunes=0
+  date.setDate(date.getDate()-dow);
+  date.setHours(0,0,0,0);
+  return date;
+}
+function fmtWeekRange(start){
+  const end = new Date(start);
+  end.setDate(end.getDate()+6);
+  const optsShort = { day:"2-digit", month:"short" };
+  return `${start.toLocaleDateString("es-ES",optsShort)} – ${end.toLocaleDateString("es-ES",{...optsShort, year:"numeric"})}`;
+}
+
+/* ---------- Publicación de semanas para los técnicos (vista de solo lectura) ---------- */
+// Por defecto, los técnicos ven: semanas pasadas, la semana actual y la siguiente.
+// A partir del sábado de la semana actual, se desbloquea una semana más (la siguiente a la siguiente).
+// El admin puede además publicar semanas extra a mano desde el panel de Admin.
+function limiteAutomaticoPublicacion(){
+  const hoy = new Date();
+  const lunesActual = startOfWeek(hoy);
+  const esSabadoODomingo = hoy.getDay()===6 || hoy.getDay()===0; // 6=sábado, 0=domingo
+  const semanasAdelante = esSabadoODomingo ? 2 : 1;
+  const limite = new Date(lunesActual);
+  limite.setDate(limite.getDate() + semanasAdelante*7);
+  return limite;
+}
+function limiteVisiblePublicacion(){
+  const auto = limiteAutomaticoPublicacion();
+  const manual = STATE.configuracion?.ultimaSemanaPublicadaManual;
+  if(!manual) return auto;
+  const manualDate = parseIsoLocal(manual);
+  return manualDate > auto ? manualDate : auto;
+}
+/* Un técnico (no admin) puede ver esta semana si su lunes no supera el límite visible */
+function semanaVisiblePara(weekStartDate){
+  if(isAdmin) return true;
+  return startOfWeek(weekStartDate) <= limiteVisiblePublicacion();
+}
+async function publicarSemana(lunesIso){
+  await update(ref(db), { "configuracion/ultimaSemanaPublicadaManual": lunesIso });
+  toast("Semana publicada");
+}
+function renderPublicacionSemanas(){
+  const cont = document.getElementById("publicacionSemanasList");
+  if(!cont) return;
+  const auto = limiteAutomaticoPublicacion();
+  const visible = limiteVisiblePublicacion();
+  const lunesHoy = startOfWeek(new Date());
+  const semanas = [];
+  for(let i=0;i<8;i++){
+    const lunes = new Date(lunesHoy);
+    lunes.setDate(lunes.getDate() + i*7);
+    semanas.push(lunes);
+  }
+  cont.innerHTML = semanas.map(lunes=>{
+    const lunesIso = isoDate(lunes);
+    const publicadaAuto = lunes <= auto;
+    const publicadaManual = !publicadaAuto && lunes <= visible;
+    const publicada = publicadaAuto || publicadaManual;
+    let etiqueta = "";
+    if(publicadaAuto) etiqueta = `<span class="muted">Visible por defecto</span>`;
+    else if(publicadaManual) etiqueta = `<span style="color:var(--teal);font-weight:600;">Publicada a mano</span>`;
+    else etiqueta = `<button class="btn btn-amber" data-publicar-semana="${lunesIso}">Publicar semana</button>`;
+    return `<div class="event-row">
+      <div class="event-fecha">${fmtWeekRange(lunes)}</div>
+      <div style="flex:1;">${etiqueta}</div>
+    </div>`;
+  }).join("");
+  cont.querySelectorAll("[data-publicar-semana]").forEach(btn=>{
+    btn.addEventListener("click", ()=> publicarSemana(btn.dataset.publicarSemana));
+  });
+}
+function fmtHora(iso){
+  if(!iso || !iso.includes("T")) return "Todo el día";
+  return new Date(iso).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
+}
+
+let weekState = { sincubrir: startOfWeek(new Date()), asignar: startOfWeek(new Date()) };
+let eventoSeleccionado = null;
+let editandoTecnicoId = null;
+let diaTecnicoEditando = null; // {tecnicoId, fecha} cuando el editor de día está abierto en Vista técnico
+
+/* Genera el HTML de una semana tipo iCal con navegación. onlySinCubrir filtra los ya cubiertos. */
+function renderWeekGrid(containerId, weekKey, { onlySinCubrir=false, clickable=true } = {}){
+  const weekStart = weekState[weekKey];
+  const todosEventos = Object.entries(STATE.eventos);
+  const eventosFiltrados = onlySinCubrir
+    ? todosEventos.filter(([id])=> !STATE.asignaciones[id] || Object.keys(STATE.asignaciones[id]).length===0)
+    : todosEventos;
+
+  const dias = [];
+  for(let i=0;i<7;i++){ const d=new Date(weekStart); d.setDate(d.getDate()+i); dias.push(d); }
+  const hoyIso = isoDate(new Date());
+
+  let html = `<div class="week-nav">
+      <button class="btn btn-ghost" data-week-nav="-1">‹ Semana anterior</button>
+      <div class="week-range">${fmtWeekRange(weekStart)}</div>
+      <button class="btn btn-ghost" data-week-nav="1">Semana siguiente ›</button>
+    </div><div class="week-grid">`;
+
+  dias.forEach(d=>{
+    const diaIso = isoDate(d);
+    const eventosDia = eventosFiltrados
+      .filter(([,ev])=> (ev.start||"").slice(0,10) === diaIso)
+      .sort((a,b)=> new Date(a[1].start) - new Date(b[1].start));
+    html += `<div class="week-day-col ${diaIso===hoyIso?'today':''}">
+      <div class="week-day-head">${d.toLocaleDateString("es-ES",{weekday:"short"})}<span>${d.getDate()}</span></div>
+      <div class="week-day-body">`;
+    if(eventosDia.length===0){
+      html += `<div class="week-empty">—</div>`;
+    } else {
+      eventosDia.forEach(([id,ev])=>{
+        const nTec = Object.keys(STATE.asignaciones[id] || {}).length;
+        const cubierto = nTec>0;
+        html += `<div class="week-event ${cubierto?'':'sin-cubrir'} ${clickable?'':'no-click'} ${eventoSeleccionado===id?'selected':''}" style="border-left-color:${colorFor(ev.calendario)};" ${clickable?`data-event-id="${id}"`:""}>
+          <span class="week-event-time">${fmtHora(ev.start)}</span>
+          <span class="week-event-title">${ev.summary}</span>
+          ${cubierto?`<span class="week-event-tecnicos">${nTec} técnico${nTec>1?"s":""}</span>`:`<span class="week-event-pendiente">Sin cubrir</span>`}
+        </div>`;
+      });
+    }
+    html += `</div></div>`;
+  });
+  html += `</div>`;
+
+  const cont = document.getElementById(containerId);
+  cont.innerHTML = html;
+
+  cont.querySelectorAll("[data-week-nav]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const dias = parseInt(btn.dataset.weekNav,10) * 7;
+      const nueva = new Date(weekState[weekKey]);
+      nueva.setDate(nueva.getDate()+dias);
+      weekState[weekKey] = nueva;
+      render();
+    });
+  });
+  if(clickable){
+    cont.querySelectorAll("[data-event-id]").forEach(card=>{
+      card.addEventListener("click", ()=>{
+        eventoSeleccionado = card.dataset.eventId; editandoTecnicoId = null;
+        if(containerId==="sincubrirWeek"){
+          document.querySelector('nav.tabs button[data-tab="asignar"]').click();
+        } else {
+          document.getElementById("asignarDetalleCard").classList.remove("hidden");
+          renderAsignarDetalle(eventoSeleccionado);
+          renderWeekGrid("asignarWeek", "asignar");
+        }
+      });
     });
   }
-  return days;
 }
 
-function weekLabel(weekOffset){
-  if(weekOffset === 0) return "Esta semana";
-  const monday = mondayOfWeek(weekOffset);
-  const sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
-  const fmt = d => `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
-  return `${fmt(monday)}–${fmt(sunday)}`;
+/* ---------- AUTH ---------- */
+document.getElementById("authBox").addEventListener("click", (e)=>{
+  if(e.target.id==="btnLogin") doLogin();
+  if(e.target.id==="btnLogout") doLogout();
+  if(e.target.id==="btnSyncHeader") sincronizarTodosLosCalendarios("header");
+});
+
+async function doLogin(){
+  try{
+    const result = await signInWithPopup(auth, provider);
+    const credential = GoogleAuthProvider.credentialFromResult(result);
+    if(!credential || !credential.accessToken){
+      toast("Login correcto, pero Google no concedió el permiso de Calendar. Vuelve a intentarlo y marca la casilla de Calendar si aparece.");
+      return;
+    }
+    accessToken = credential.accessToken;
+    toast("Conectado con Google Calendar");
+    renderAuthBox();
+    iniciarAutoSync();
+    sincronizarTodosLosCalendarios("auto");
+  }catch(err){
+    console.error(err);
+    toast("No se pudo iniciar sesión: " + err.message);
+  }
+}
+async function doLogout(){
+  accessToken = null;
+  detenerAutoSync();
+  await signOut(auth);
 }
 
-function allVisibleDays(){
-  let all = [];
-  for(let w = 0; w < WEEKS_VISIBLE; w++) all = all.concat(weekDays(w));
-  return all;
+onAuthStateChanged(auth, (user)=>{
+  currentUser = user;
+  isAdmin = !!(user && ADMIN_EMAILS.includes(user.email));
+  renderAuthBox();
+  document.getElementById("tabAdminBtn").classList.toggle("hidden", !isAdmin);
+  render();
+});
+
+function renderAuthBox(){
+  const box = document.getElementById("authBox");
+  if(currentUser && isAdmin && accessToken){
+    box.innerHTML = `<span>${currentUser.displayName?.split(" ")[0] || currentUser.email}</span>
+      <button class="btn btn-outline" id="btnSyncHeader" title="Sincronizar calendarios">🔄 Sincronizar</button>
+      <button class="btn btn-outline" id="btnLogout">Salir</button>`;
+  } else if(currentUser && isAdmin){
+    box.innerHTML = `<span>${currentUser.displayName?.split(" ")[0] || currentUser.email}</span>
+      <button class="btn btn-amber" id="btnLogin" title="La sesión de Google Calendar ha caducado">Reconectar</button>
+      <button class="btn btn-outline" id="btnLogout">Salir</button>`;
+  } else if(currentUser){
+    box.innerHTML = `<span class="muted" style="color:#C7CFD8;">Sin permiso de edición</span>
+      <button class="btn btn-outline" id="btnLogout">Salir</button>`;
+  } else {
+    box.innerHTML = `<button class="btn btn-amber" id="btnLogin">Entrar como admin</button>`;
+  }
 }
 
-/* ===================== Firebase ===================== */
+/* ---------- DATA SUBSCRIPTIONS (lectura pública, siempre activa) ---------- */
+onValue(ref(db,"tecnicos"), (snap)=>{ STATE.tecnicos = snap.val() || {}; render(); });
+onValue(ref(db,"eventos"), (snap)=>{ STATE.eventos = snap.val() || {}; render(); });
+onValue(ref(db,"asignaciones"), (snap)=>{ STATE.asignaciones = snap.val() || {}; render(); });
+onValue(ref(db,"ausencias"), (snap)=>{ STATE.ausencias = snap.val() || {}; render(); });
+onValue(ref(db,"configuracion"), (snap)=>{ STATE.configuracion = snap.val() || {}; render(); });
+onValue(ref(db,"calendarios"), (snap)=>{ CALENDARIOS = snap.val() || {}; render(); });
 
-firebase.initializeApp(firebaseConfig);
-const db = firebase.database();
-const daysRef = db.ref("juanmarch/days");
+/* ---------- TABS ---------- */
+function cerrarModalAsignacion(){
+  eventoSeleccionado = null;
+  editandoTecnicoId = null;
+  document.getElementById("asignarDetalleCard").classList.add("hidden");
+}
+document.getElementById("asignarDetalleCard").addEventListener("click", (e)=>{
+  if(e.target.id === "asignarDetalleCard") cerrarModalAsignacion();
+});
+document.addEventListener("keydown", (e)=>{
+  if(e.key === "Escape" && !document.getElementById("asignarDetalleCard").classList.contains("hidden")){
+    cerrarModalAsignacion();
+  }
+});
 
-/* Crea los días que falten dentro de la ventana de 4 semanas y elimina los
-   anteriores a esta semana. Cada día lleva dos arrays (manana/tarde) del
-   tamaño de su capacidad real (0 si ese día no hay servicio). */
-function ensureDaysWindow(){
-  const visible = allVisibleDays();
-  const visibleKeys = new Set(visible.map(d => d.key));
+document.getElementById("tabs").addEventListener("click",(e)=>{
+  const btn = e.target.closest("button[data-tab]");
+  if(!btn) return;
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  document.querySelectorAll("main > section").forEach(s=>s.classList.add("hidden"));
+  document.getElementById("view-"+btn.dataset.tab).classList.remove("hidden");
+  render();
+});
 
-  daysRef.transaction(current => {
-    const result = current ? { ...current } : {};
-    Object.keys(result).forEach(key => {
-      if(!visibleKeys.has(key)) delete result[key];
-    });
-    visible.forEach(day => {
-      if(!result[day.key]){
-        const cap = capacityFor(day.date);
-        result[day.key] = {
-          manana: Array(cap.manana).fill(""),
-          tarde: Array(cap.tarde).fill("")
-        };
+/* ---------- CALENDAR API ---------- */
+async function calendarFetch(path, options={}){
+  if(!accessToken) throw new Error("No hay sesión de Google Calendar activa. Pulsa 'Entrar como admin'.");
+  const res = await fetch(`https://www.googleapis.com/calendar/v3/${path}`, {
+    ...options,
+    headers: { Authorization:`Bearer ${accessToken}`, "Content-Type":"application/json", ...(options.headers||{}) }
+  });
+  if(res.status === 401){
+    // El token de Google ha caducado (suele durar ~1 hora). En vez de fallar en silencio,
+    // limpiamos la sesión de Calendar y avisamos con un mensaje claro para reconectar.
+    accessToken = null;
+    detenerAutoSync();
+    renderAuthBox();
+    throw new Error("Tu sesión de Google Calendar ha caducado. Pulsa 'Reconectar' arriba para seguir sincronizando.");
+  }
+  if(!res.ok){
+    const body = await res.text();
+    throw new Error(`Calendar API ${res.status}: ${body}`);
+  }
+  return res.json();
+}
+
+/* ---------- Calendarios iCal (.ics) de solo lectura ---------- */
+function parseIcsDate(str){
+  // Formatos habituales: 20260723T090000Z, 20260723T090000, 20260723 (evento de todo el día)
+  if(!str) return null;
+  const m = str.match(/^(\d{4})(\d{2})(\d{2})(T(\d{2})(\d{2})(\d{2})(Z)?)?$/);
+  if(!m) return null;
+  const [, y, mo, d, , h="00", mi="00", s="00", z] = m;
+  if(!m[4]) return `${y}-${mo}-${d}`; // todo el día
+  const iso = `${y}-${mo}-${d}T${h}:${mi}:${s}${z?"Z":""}`;
+  return new Date(iso).toISOString();
+}
+function unescapeIcsText(str){
+  return (str||"").replace(/\\n/gi,"\n").replace(/\\,/g,",").replace(/\\;/g,";").replace(/\\\\/g,"\\");
+}
+function parseIcs(texto){
+  // Desdobla las líneas plegadas (RFC 5545: una línea que continúa empieza por espacio o tab)
+  const lineasCrudas = texto.split(/\r\n|\n|\r/);
+  const lineas = [];
+  lineasCrudas.forEach(linea=>{
+    if(/^[ \t]/.test(linea) && lineas.length){
+      lineas[lineas.length-1] += linea.slice(1);
+    } else {
+      lineas.push(linea);
+    }
+  });
+  const eventos = [];
+  let actual = null;
+  lineas.forEach(linea=>{
+    if(linea === "BEGIN:VEVENT"){ actual = {}; return; }
+    if(linea === "END:VEVENT"){ if(actual) eventos.push(actual); actual = null; return; }
+    if(!actual) return;
+    const idx = linea.indexOf(":");
+    if(idx===-1) return;
+    const clavePart = linea.slice(0,idx);
+    const valor = linea.slice(idx+1);
+    const clave = clavePart.split(";")[0].toUpperCase();
+    if(clave==="UID") actual.uid = valor;
+    else if(clave==="SUMMARY") actual.summary = unescapeIcsText(valor);
+    else if(clave==="DTSTART") actual.start = parseIcsDate(valor);
+    else if(clave==="DTEND") actual.end = parseIcsDate(valor);
+    else if(clave==="DESCRIPTION") actual.description = unescapeIcsText(valor);
+    else if(clave==="STATUS") actual.status = valor;
+    else if(clave==="RRULE") actual.recurrente = true;
+  });
+  return eventos;
+}
+async function fetchTextoIcs(url){
+  const intentos = [
+    { nombre:"directo", url },
+    { nombre:"allorigins", url:`https://api.allorigins.win/raw?url=${encodeURIComponent(url)}` },
+    { nombre:"codetabs", url:`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}` },
+    { nombre:"corsproxy.io", url:`https://corsproxy.io/?url=${encodeURIComponent(url)}` }
+  ];
+  const errores = [];
+  for(const intento of intentos){
+    try{
+      const res = await fetch(intento.url);
+      if(!res.ok) throw new Error(`HTTP ${res.status}`);
+      const texto = await res.text();
+      // Algunos proxies devuelven 200 con una respuesta truncada, reformateada o una página
+      // de error en vez del archivo real. Exigimos que el calendario esté completo (inicio y cierre).
+      if(!texto.includes("BEGIN:VCALENDAR") || !texto.includes("END:VCALENDAR")){
+        throw new Error("respuesta incompleta o no es un calendario válido (puede que el proxy la haya recortado o reescrito)");
       }
+      return texto;
+    }catch(err){
+      errores.push(`${intento.nombre}: ${err.message}`);
+    }
+  }
+  throw new Error(`No se pudo acceder al calendario iCal por ninguna vía (${errores.join(" · ")})`);
+}
+function sanitizeFirebaseKey(str){
+  return str.replace(/[.#$\[\]\/]/g, "_");
+}
+async function syncCalendarioIcs(claveCal, calInfo){
+  const inicioVentana = new Date();
+  inicioVentana.setHours(0,0,0,0);
+  const timeMax = new Date(Date.now() + 1000*60*60*24*70);
+  const texto = await fetchTextoIcs(calInfo.icsUrl);
+  const items = parseIcs(texto);
+  const updates = {};
+  const fetchedIds = new Set();
+  let fueraDeVentana = 0;
+  let recurrentesSinExpandir = 0;
+  items.forEach(ev=>{
+    if(!ev.uid || !ev.start) return;
+    if((ev.status||"").toUpperCase()==="CANCELLED") return;
+    if(ev.recurrente) recurrentesSinExpandir++;
+    const inicioEvento = new Date(ev.start);
+    if(inicioEvento < inicioVentana || inicioEvento > timeMax){ fueraDeVentana++; return; } // fuera de la ventana visible
+    const idSeguro = `ics_${sanitizeFirebaseKey(ev.uid)}`;
+    fetchedIds.add(idSeguro);
+    updates[`eventos/${idSeguro}`] = {
+      calendario: claveCal,
+      calendarId: null, // de solo lectura: no hay escritura posible en Calendar
+      summary: ev.summary || "(sin título)",
+      start: ev.start,
+      end: ev.end || ev.start,
+      description: ev.description || ""
+    };
+  });
+  let borrados = 0;
+  Object.entries(STATE.eventos).forEach(([id, ev])=>{
+    if(ev.calendario !== claveCal) return;
+    const inicioEvento = new Date(ev.start);
+    if(inicioEvento >= inicioVentana && inicioEvento <= timeMax && !fetchedIds.has(id)){
+      updates[`eventos/${id}`] = null;
+      updates[`asignaciones/${id}`] = null;
+      borrados++;
+    }
+  });
+  await update(ref(db), updates);
+  const diagnostico = `${claveCal}: ${items.length} en el archivo, ${fetchedIds.size} dentro de ventana, ${fueraDeVentana} fuera de ventana${recurrentesSinExpandir?`, ${recurrentesSinExpandir} recurrentes`:""}`;
+  return { sincronizados: fetchedIds.size, borrados, avisoRecurrentes: recurrentesSinExpandir>0, diagnostico };
+}
+
+async function syncCalendario(claveCal, calInfo){
+  const inicioVentana = new Date();
+  inicioVentana.setHours(0,0,0,0);
+  const timeMin = inicioVentana.toISOString();
+  const timeMax = new Date(Date.now() + 1000*60*60*24*70).toISOString(); // 10 semanas vista
+  const params = new URLSearchParams({ timeMin, timeMax, singleEvents:"true", orderBy:"startTime", maxResults:"250" });
+  const data = await calendarFetch(`calendars/${encodeURIComponent(calInfo.calendarId)}/events?${params}`);
+  const updates = {};
+  const fetchedIds = new Set();
+  (data.items||[]).forEach(ev=>{
+    if(ev.status === "cancelled") return;
+    fetchedIds.add(ev.id);
+    updates[`eventos/${ev.id}`] = {
+      calendario: claveCal,
+      calendarId: calInfo.calendarId,
+      soloLectura: !!calInfo.soloLectura,
+      summary: ev.summary || "(sin título)",
+      start: ev.start?.dateTime || ev.start?.date,
+      end: ev.end?.dateTime || ev.end?.date,
+      description: ev.description || ""
+    };
+  });
+  // Detectar eventos que ya no existen en Calendar dentro de esta misma ventana de fechas
+  // (borrados o cancelados) y quitarlos también de la app, junto con sus asignaciones.
+  // Se usa el inicio del día de hoy (no la hora exacta) para no dejar fuera eventos de
+  // hoy ya empezados o eventos de "todo el día" (que Google guarda a medianoche UTC).
+  let borrados = 0;
+  Object.entries(STATE.eventos).forEach(([id, ev])=>{
+    if(ev.calendario !== claveCal) return;
+    const inicioEvento = new Date(ev.start);
+    if(inicioEvento >= inicioVentana && inicioEvento <= new Date(timeMax) && !fetchedIds.has(id)){
+      updates[`eventos/${id}`] = null;
+      updates[`asignaciones/${id}`] = null;
+      borrados++;
+    }
+  });
+  await update(ref(db), updates);
+  return { sincronizados: fetchedIds.size, borrados };
+}
+
+/* Sincroniza todos los calendarios configurados. Se usa desde el botón de Admin,
+   desde el botón rápido de la cabecera, y desde el auto-sync periódico. */
+let sincronizando = false;
+async function sincronizarTodosLosCalendarios(origen="manual"){
+  if(sincronizando) return;
+  sincronizando = true;
+  const statusEl = document.getElementById("syncStatus");
+  if(statusEl) statusEl.textContent = "Sincronizando…";
+  let total = 0, borrados = 0;
+  const errores = [];
+  const avisos = [];
+  const diagnosticos = [];
+  try{
+    for(const [clave, info] of Object.entries(CALENDARIOS)){
+      try{
+        let r;
+        if(info.tipo === "ics"){
+          r = await syncCalendarioIcs(clave, info);
+          if(r.avisoRecurrentes) avisos.push(`${info.nombre}: tiene eventos recurrentes (semanales, mensuales…) que de momento solo se sincronizan con su primera fecha, no con todas las repeticiones.`);
+          if(r.diagnostico) diagnosticos.push(r.diagnostico);
+        } else {
+          if(!accessToken){
+            errores.push(`${info.nombre}: inicia sesión como admin para sincronizar este calendario de Google.`);
+            continue;
+          }
+          r = await syncCalendario(clave, info);
+        }
+        total += r.sincronizados;
+        borrados += r.borrados;
+      }catch(errCal){
+        console.error(errCal);
+        errores.push(`${info.nombre}: ${errCal.message}`);
+      }
+    }
+    const mensaje = `Última sincronización: ${new Date().toLocaleString("es-ES")} (${total} eventos${borrados?`, ${borrados} eliminados`:""})${errores.length?` — ${errores.length} con error`:""}`;
+    if(statusEl) statusEl.textContent = mensaje
+      + (errores.length ? "\n" + errores.join(" · ") : "")
+      + (avisos.length ? "\n⚠️ " + avisos.join(" · ") : "")
+      + (diagnosticos.length ? "\n🔎 " + diagnosticos.join(" · ") : "");
+    if(errores.length===0 && (origen==="manual" || origen==="header")) toast("Calendario sincronizado");
+    else if(errores.length && origen!=="auto") toast(errores[0]);
+  }catch(err){
+    console.error(err);
+    if(statusEl) statusEl.textContent = "Error al sincronizar: " + err.message;
+    if(origen!=="auto") toast(err.message);
+  }finally{
+    sincronizando = false;
+  }
+}
+
+/* Auto-sync: mientras haya sesión de admin activa, sincroniza sola cada 10 minutos,
+   para no depender de que alguien recuerde pulsar el botón. */
+let autoSyncInterval = null;
+function iniciarAutoSync(){
+  if(autoSyncInterval) return;
+  autoSyncInterval = setInterval(()=> sincronizarTodosLosCalendarios("auto"), 10*60*1000);
+}
+function detenerAutoSync(){
+  if(autoSyncInterval){ clearInterval(autoSyncInterval); autoSyncInterval = null; }
+}
+
+document.getElementById("btnSync").addEventListener("click", ()=> sincronizarTodosLosCalendarios("manual"));
+
+document.getElementById("btnSeedTecnicos").addEventListener("click", async ()=>{
+  const snap = await get(ref(db,"tecnicos"));
+  const existentes = snap.exists() ? snap.val() : {};
+  const updates = {};
+  let nuevos = 0;
+  TECNICOS_INICIALES.forEach(nombre=>{
+    const slug = slugify(nombre);
+    if(!existentes[slug]){
+      updates[`tecnicos/${slug}`] = { nombre };
+      nuevos++;
+    }
+  });
+  if(nuevos===0){
+    toast("Ya están todos cargados, no se ha añadido nadie nuevo.");
+    return;
+  }
+  await update(ref(db), updates);
+  toast(`${nuevos} técnico${nuevos>1?"s":""} añadido${nuevos>1?"s":""}`);
+});
+
+/* ---------- GESTIÓN DE CALENDARIOS ---------- */
+document.getElementById("btnAnadirCalendario").addEventListener("click", async ()=>{
+  const statusEl = document.getElementById("calendarioStatus");
+  const nombre = document.getElementById("nuevoCalNombre").value.trim();
+  const calendarId = document.getElementById("nuevoCalId").value.trim();
+  const soloLectura = document.getElementById("nuevoCalSoloLectura").checked;
+  if(!nombre || !calendarId){
+    statusEl.textContent = "Falta el nombre o el ID del calendario.";
+    return;
+  }
+  let clave = slugify(nombre);
+  if(!clave) clave = "calendario";
+  if(CALENDARIOS[clave]){
+    let n = 2;
+    while(CALENDARIOS[`${clave}${n}`]) n++;
+    clave = `${clave}${n}`;
+  }
+  const entrada = { nombre, tipo:"google", calendarId };
+  if(soloLectura) entrada.soloLectura = true;
+  await update(ref(db), { [`calendarios/${clave}`]: entrada });
+  document.getElementById("nuevoCalNombre").value = "";
+  document.getElementById("nuevoCalId").value = "";
+  document.getElementById("nuevoCalSoloLectura").checked = false;
+  statusEl.textContent = `"${nombre}" añadido. Sincroniza para traer sus eventos.`;
+  toast("Calendario añadido");
+});
+
+document.getElementById("btnSeedCalendarios").addEventListener("click", async ()=>{
+  const updates = {};
+  let nuevos = 0;
+  Object.entries(CALENDARIOS_INICIALES).forEach(([clave, datos])=>{
+    if(!CALENDARIOS[clave]){
+      updates[`calendarios/${clave}`] = datos;
+      nuevos++;
+    }
+  });
+  if(nuevos===0){
+    toast("Ya están todos cargados, no se ha añadido ninguno nuevo.");
+    return;
+  }
+  await update(ref(db), updates);
+  toast(`${nuevos} calendario${nuevos>1?"s":""} añadido${nuevos>1?"s":""}`);
+});
+
+function renderCalendariosList(){
+  const cont = document.getElementById("calendariosList");
+  if(!cont) return;
+  const entradas = Object.entries(CALENDARIOS);
+  if(entradas.length===0){
+    cont.innerHTML = `<p class="muted">Todavía no hay calendarios cargados.</p>`;
+    return;
+  }
+  cont.innerHTML = entradas.map(([clave, info])=>`
+    <div class="event-row">
+      <div style="flex:1;">
+        <strong>${info.nombre}</strong>
+        ${info.soloLectura?` · <span class="muted">solo lectura</span>`:""}
+        <div class="muted" style="font-size:11px;word-break:break-all;">${info.calendarId || info.icsUrl || ""}</div>
+      </div>
+      <button class="btn btn-ghost" data-quitar-calendario="${clave}">Quitar</button>
+    </div>
+  `).join("");
+  cont.querySelectorAll("[data-quitar-calendario]").forEach(btn=>{
+    btn.addEventListener("click", async ()=>{
+      const clave = btn.dataset.quitarCalendario;
+      if(!confirm(`¿Quitar "${CALENDARIOS[clave]?.nombre}" de la app? Sus eventos ya sincronizados se quedarán guardados, pero dejarán de actualizarse.`)) return;
+      await remove(ref(db, `calendarios/${clave}`));
+      toast("Calendario quitado");
     });
-    return result;
   });
 }
 
-ensureDaysWindow();
-
-/* ===================== Identidad local ===================== */
-let me = localStorage.getItem("juanmarch_me") || "";
-
-const modalOverlay = document.getElementById("modalOverlay");
-const nameInput = document.getElementById("nameInput");
-const meLabel = document.getElementById("meLabel");
-
-function askName(){ modalOverlay.classList.remove("hidden"); nameInput.value = me || ""; nameInput.focus(); }
-function closeModal(){ modalOverlay.classList.add("hidden"); }
-
-document.getElementById("nameSubmit").addEventListener("click", () => {
-  const val = nameInput.value.trim();
-  if(!val) return;
-  me = val;
-  localStorage.setItem("juanmarch_me", me);
-  meLabel.textContent = me;
-  closeModal();
-});
-nameInput.addEventListener("keydown", e => { if(e.key === "Enter") document.getElementById("nameSubmit").click(); });
-document.getElementById("changeMeBtn").addEventListener("click", askName);
-if(!me){ askName(); } else { meLabel.textContent = me; closeModal(); }
-
-/* ===================== Render ===================== */
-
-const weekTabsEl = document.getElementById("weekTabs");
-const dayTabsEl = document.getElementById("dayTabs");
-const dayHeadingEl = document.getElementById("dayHeading");
-const contentEl = document.getElementById("content");
-const connBanner = document.getElementById("connBanner");
-
-let selectedWeekOffset = 0;
-let selectedDayKey = null;
-
-db.ref(".info/connected").on("value", snap => {
-  connBanner.textContent = snap.val() ? "sincronizado en tiempo real" : "sin conexión — reintentando…";
-});
-
-daysRef.on("value", snapshot => {
-  const data = snapshot.val();
-  if(!data) return;
-  renderAll(data);
-});
-
-function renderAll(data){
-  const todayKey = toDateKey(new Date());
-  const days = weekDays(selectedWeekOffset);
-
-  if(!selectedDayKey || !days.some(d => d.key === selectedDayKey)){
-    selectedDayKey = (selectedWeekOffset === 0 && days.some(d => d.key === todayKey)) ? todayKey : days[0].key;
-  }
-
-  renderWeekTabs();
-  renderDayTabs(days, todayKey);
-
-  const selectedDay = days.find(d => d.key === selectedDayKey);
-  dayHeadingEl.innerHTML = `${selectedDay.label} <small>${selectedDay.dateLabel}${selectedDay.holiday ? " · Festivo" : ""}</small>`;
-
-  const cap = capacityFor(selectedDay.date);
-  const dayData = data[selectedDayKey] || { manana: Array(cap.manana).fill(""), tarde: Array(cap.tarde).fill("") };
-
-  contentEl.innerHTML = "";
-  if(cap.manana === 0 && cap.tarde === 0){
-    const div = document.createElement("div");
-    div.className = "closed-card";
-    div.innerHTML = `<b>Sin acceso al parking</b>${selectedDay.holiday ? "Es festivo." : "No hay servicio de parking este día."}`;
-    contentEl.appendChild(div);
-    return;
-  }
-  if(cap.manana > 0) contentEl.appendChild(renderFranja("manana", "Mañana", dayData.manana || [], selectedDay));
-  if(cap.tarde > 0) contentEl.appendChild(renderFranja("tarde", "Tarde", dayData.tarde || [], selectedDay));
+/* ---------- INFORME DE SERVICIOS (Excel) ---------- */
+const MESES_INFORME = [
+  { nombre:"ENERO", abrev:"ENE" }, { nombre:"FEBRERO", abrev:"FEB" }, { nombre:"MARZO", abrev:"MAR" },
+  { nombre:"ABRIL", abrev:"ABR" }, { nombre:"MAYO", abrev:"MAY" }, { nombre:"JUNIO", abrev:"JUN" },
+  { nombre:"JULIO", abrev:"JUL" }, { nombre:"AGOSTO", abrev:"AGO" }, { nombre:"SEPTIEMBRE", abrev:"SEP" },
+  { nombre:"OCTUBRE", abrev:"OCT" }, { nombre:"NOVIEMBRE", abrev:"NOV" }, { nombre:"DICIEMBRE", abrev:"DIC" }
+];
+function minutosAHora(mins){
+  const h = Math.floor((mins%1440)/60), m = Math.round(mins%60);
+  return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`;
 }
 
-function renderFranja(key, title, slots, day){
-  const el = document.createElement("div");
-  el.className = "franja";
+document.getElementById("btnInformeJuanMarch").addEventListener("click", ()=>{
+  const statusEl = document.getElementById("informeStatus");
+  if(typeof XLSX === "undefined"){
+    statusEl.textContent = "No se pudo cargar el generador de Excel. Revisa la conexión e inténtalo de nuevo.";
+    return;
+  }
+  const eventosCalendario = Object.entries(STATE.eventos).filter(([,ev])=> ev.calendario==="juanmarch");
+  if(eventosCalendario.length===0){
+    statusEl.textContent = "No hay eventos sincronizados de Fundación Juan March todavía.";
+    return;
+  }
 
-  const occupiedCount = slots.filter(s => s).length;
-  const iOccupyIndex = slots.findIndex(s => s === me);
-  const freeIndex = slots.findIndex(s => !s);
+  // Agrupamos eventos por mes (año-mes) según su fecha de inicio
+  const porMes = {}; // "2026-01" -> [ [id,ev], ... ]
+  eventosCalendario.forEach(([id,ev])=>{
+    const clave = ev.start.slice(0,7);
+    (porMes[clave] = porMes[clave] || []).push([id,ev]);
+  });
+  const clavesOrdenadas = Object.keys(porMes).sort();
 
-  let listHtml = slots.map((occupant, i) => {
-    if(occupant){
-      const mine = occupant === me;
-      return `<div class="slot ${mine ? "mine" : ""}"><span>${occupant}</span><span class="slot-tag">${mine ? "tú" : "ocupada"}</span></div>`;
+  const wb = XLSX.utils.book_new();
+  const resumenFilas = [["MES","SERVICIOS"]];
+  let totalGeneral = 0;
+
+  clavesOrdenadas.forEach(clave=>{
+    const [year, monthStr] = clave.split("-");
+    const monthIdx = parseInt(monthStr,10) - 1;
+    const infoMes = MESES_INFORME[monthIdx];
+    const filas = porMes[clave].sort((a,b)=> new Date(a[1].start) - new Date(b[1].start));
+
+    const header = ["DÍA","FECHA","HORA","ACTO","HORA CITACIÓN","HORA SALIDA","HORAS SERVICIO","TÉCNICOS","TÉCNICOS ASIGNADOS","LUGAR/SALA","OBSERVACIONES"];
+    const aoa = [header];
+
+    filas.forEach(([id,ev])=>{
+      const fecha = new Date(ev.start);
+      const diaSemana = fecha.toLocaleDateString("es-ES",{ weekday:"long" });
+      const asign = STATE.asignaciones[id] || {};
+      const nombres = Object.keys(asign).map(tid=> STATE.tecnicos[tid]?.nombre).filter(Boolean);
+      const lugares = new Set();
+      let minInicio = null, maxFin = null;
+      Object.values(asign).forEach(datos=>{
+        const rango = parseRangoMinutos(datos.horario);
+        if(rango){
+          minInicio = (minInicio===null) ? rango.inicio : Math.min(minInicio, rango.inicio);
+          maxFin = (maxFin===null) ? rango.fin : Math.max(maxFin, rango.fin);
+        }
+        const ls = [datos.lugar, datos.sala].filter(Boolean).join(" · ");
+        if(ls) lugares.add(ls);
+      });
+      const horaCitacion = minInicio!==null ? minutosAHora(minInicio) : "";
+      const horaSalida = maxFin!==null ? minutosAHora(maxFin) : "";
+      const horasServicio = (minInicio!==null && maxFin!==null) ? Math.round(((maxFin-minInicio)/60)*100)/100 : "";
+
+      aoa.push([
+        diaSemana.charAt(0).toUpperCase()+diaSemana.slice(1),
+        fecha,
+        fmtHora(ev.start),
+        ev.summary,
+        horaCitacion,
+        horaSalida,
+        horasServicio,
+        nombres.length,
+        nombres.join(", "),
+        Array.from(lugares).join(" / "),
+        ev.notaInterna || ""
+      ]);
+    });
+
+    aoa.push([]);
+    aoa.push(["", "", "", "", "", "", "TOTAL SERVICIOS", filas.length]);
+
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws["!cols"] = [
+      {wch:11},{wch:11},{wch:7},{wch:38},{wch:13},{wch:11},{wch:13},{wch:9},{wch:30},{wch:20},{wch:30}
+    ];
+    const nombreHoja = `${infoMes.abrev}${year.slice(2)}`;
+    XLSX.utils.book_append_sheet(wb, ws, nombreHoja);
+
+    resumenFilas.push([infoMes.nombre, filas.length]);
+    totalGeneral += filas.length;
+  });
+
+  resumenFilas.push([]);
+  resumenFilas.push(["TOTAL", totalGeneral]);
+  const wsTotal = XLSX.utils.aoa_to_sheet(resumenFilas);
+  wsTotal["!cols"] = [{wch:14},{wch:12}];
+  XLSX.utils.book_append_sheet(wb, wsTotal, "TOTAL");
+  const idxTotal = wb.SheetNames.indexOf("TOTAL");
+  wb.SheetNames.splice(idxTotal,1);
+  wb.SheetNames.unshift("TOTAL");
+
+  const nombreArchivo = `Informe_Fundacion_Juan_March_${new Date().toISOString().slice(0,10)}.xlsx`;
+  XLSX.writeFile(wb, nombreArchivo);
+  statusEl.textContent = `Informe descargado: ${nombreArchivo}`;
+});
+
+/* Actualiza (o inserta) el bloque de técnicos en la descripción del evento en Google Calendar */
+async function actualizarDescripcionEvento(eventId){
+  const evento = STATE.eventos[eventId];
+  if(!evento) return;
+  const asign = STATE.asignaciones[eventId] || {};
+  const nombres = Object.entries(asign).map(([tid,datos])=>{
+    const nombre = STATE.tecnicos[tid]?.nombre;
+    if(!nombre) return null;
+    return datos.tipoAsignacion ? `${nombre} (${datos.tipoAsignacion})` : nombre;
+  }).filter(Boolean);
+
+  if(!evento.calendarId || evento.soloLectura){
+    // Calendario de solo lectura (iCal externo, o calendario de Google importado por suscripción,
+    // que Google no permite editar aunque tengamos acceso de lectura): no hay forma de escribir en el origen.
+    // Guardamos igualmente el bloque de técnicos en la propia app para que se vea en la descripción.
+    const block = `${MARKER_START}\n${nombres.length ? nombres.join(", ") : "(sin asignar)"}\n${MARKER_END}`;
+    const original = (evento.description || "").replace(new RegExp(`${escapeRegex(MARKER_START)}[\\s\\S]*?${escapeRegex(MARKER_END)}`), "").trim();
+    const nuevaDescripcion = (original ? original+"\n\n" : "") + block;
+    await update(ref(db, `eventos/${eventId}`), { description: nuevaDescripcion });
+    return;
+  }
+
+  // Traemos la descripción actual real desde Calendar (por si alguien la editó a mano)
+  const actual = await calendarFetch(`calendars/${encodeURIComponent(evento.calendarId)}/events/${eventId}`);
+  const original = actual.description || "";
+  const block = `${MARKER_START}\n${nombres.length ? nombres.join(", ") : "(sin asignar)"}\n${MARKER_END}`;
+  const re = new RegExp(`${escapeRegex(MARKER_START)}[\\s\\S]*?${escapeRegex(MARKER_END)}`);
+  const nuevaDescripcion = re.test(original) ? original.replace(re, block) : (original ? original.trim()+"\n\n" : "") + block;
+
+  await calendarFetch(
+    `calendars/${encodeURIComponent(evento.calendarId)}/events/${eventId}?sendUpdates=none`,
+    { method:"PATCH", body: JSON.stringify({ description: nuevaDescripcion }) }
+  );
+  await update(ref(db, `eventos/${eventId}`), { description: nuevaDescripcion });
+}
+
+/* ---------- ASIGNACIÓN ---------- */
+async function guardarNotaEvento(eventId, texto){
+  await update(ref(db, `eventos/${eventId}`), { notaInterna: texto||"" });
+  toast("Descripción guardada");
+}
+async function asignarVariosTecnicos(eventId, asignacionesLista, horario, descansoMinutos, lugar, sala, libranzaCompensatoria){
+  const updates = {};
+  asignacionesLista.forEach(({tid, tipoAsignacion})=>{
+    updates[`asignaciones/${eventId}/${tid}`] = {
+      horario: horario||"",
+      descansoMinutos: (descansoMinutos===null||descansoMinutos===undefined) ? null : descansoMinutos,
+      tipoAsignacion: tipoAsignacion||"",
+      lugar: lugar||"",
+      sala: sala||"",
+      libranzaCompensatoria: libranzaCompensatoria || null
+    };
+    if(libranzaCompensatoria){
+      updates[`ausencias/${tid}/${libranzaCompensatoria}`] = { tipo:"libranza", nota:"Compensa trabajo en fin de semana/festivo" };
     }
-    return `<div class="slot free"><span>Plaza libre</span><span class="slot-tag">disponible</span></div>`;
-  }).join("");
+  });
+  await update(ref(db), updates);
+  try{ await actualizarDescripcionEvento(eventId); }
+  catch(err){ toast("Guardado en la app, pero falló Calendar: "+err.message); return; }
+  const n = asignacionesLista.length;
+  toast(`${n} técnico${n>1?"s":""} asignado${n>1?"s":""}`);
+}
+async function asignarTecnico(eventId, tecnicoId, horario, descansoMinutos, tipoAsignacion, lugar, sala, libranzaCompensatoria){
+  const updates = {
+    horario: horario||"",
+    descansoMinutos: (descansoMinutos===null||descansoMinutos===undefined) ? null : descansoMinutos,
+    tipoAsignacion: tipoAsignacion||"",
+    lugar: lugar||"",
+    sala: sala||""
+  };
+  if(libranzaCompensatoria!==undefined) updates.libranzaCompensatoria = libranzaCompensatoria || null;
+  const dbUpdates = { [`asignaciones/${eventId}/${tecnicoId}`]: updates };
+  if(libranzaCompensatoria){
+    dbUpdates[`ausencias/${tecnicoId}/${libranzaCompensatoria}`] = { tipo:"libranza", nota:"Compensa trabajo en fin de semana/festivo" };
+  }
+  await update(ref(db), dbUpdates);
+  try{ await actualizarDescripcionEvento(eventId); }
+  catch(err){ toast("Guardado en la app, pero falló Calendar: "+err.message); return; }
+  toast("Técnico asignado");
+}
+async function desasignarTecnico(eventId, tecnicoId){
+  await remove(ref(db, `asignaciones/${eventId}/${tecnicoId}`));
+  try{ await actualizarDescripcionEvento(eventId); }
+  catch(err){ toast("Quitado en la app, pero falló Calendar: "+err.message); return; }
+  toast("Técnico desasignado");
+}
 
-  let actionHtml;
-  if(iOccupyIndex !== -1){
-    actionHtml = `<button class="action btn-release" data-franja="${key}" data-action="release" data-day="${day.key}">Liberar mi plaza de ${title.toLowerCase()}</button>`;
-  } else if(freeIndex !== -1){
-    actionHtml = `<button class="action btn-claim" data-franja="${key}" data-action="claim" data-day="${day.key}">Coger una plaza</button>`;
+/* ---------- AUSENCIAS ---------- */
+async function addAusencia(tecnicoId, fechaInicio, fechaFin, tipo, horario, nota, descansoMinutos, tipoAsignacion, lugar, sala){
+  const updates = {};
+  let d = new Date(fechaInicio);
+  const fin = new Date(fechaFin || fechaInicio);
+  while(d <= fin){
+    const entrada = { tipo };
+    if(horario) entrada.horario = horario;
+    if(nota) entrada.nota = nota;
+    if(descansoMinutos) entrada.descansoMinutos = descansoMinutos;
+    if(tipoAsignacion) entrada.tipoAsignacion = tipoAsignacion;
+    if(lugar) entrada.lugar = lugar;
+    if(sala) entrada.sala = sala;
+    updates[`ausencias/${tecnicoId}/${isoDate(d)}`] = entrada;
+    d.setDate(d.getDate()+1);
+  }
+  await update(ref(db), updates);
+  toast("Guardado");
+}
+async function removeAusencia(tecnicoId, fecha){
+  await remove(ref(db, `ausencias/${tecnicoId}/${fecha}`));
+}
+
+/* ---------- Libranzas compensatorias por trabajar en fin de semana/festivo ---------- */
+function esFindeOFestivo(fechaIso){
+  return !esDiaLaborable(parseIsoLocal(fechaIso.slice(0,10)));
+}
+/* Lista de asignaciones en fin de semana/festivo a las que aún no se les ha puesto libranza compensatoria */
+function obtenerLibranzasPendientes(){
+  const pendientes = [];
+  Object.entries(STATE.asignaciones).forEach(([eventId, porTecnico])=>{
+    const evento = STATE.eventos[eventId];
+    if(!evento || !esFindeOFestivo(evento.start)) return;
+    Object.entries(porTecnico).forEach(([tid, datos])=>{
+      if(!datos.libranzaCompensatoria){
+        pendientes.push({ eventId, tid, evento, datos });
+      }
+    });
+  });
+  pendientes.sort((a,b)=> new Date(a.evento.start) - new Date(b.evento.start));
+  return pendientes;
+}
+async function resolverLibranzaPendiente(eventId, tid, fecha){
+  await update(ref(db), {
+    [`asignaciones/${eventId}/${tid}/libranzaCompensatoria`]: fecha,
+    [`ausencias/${tid}/${fecha}`]: { tipo:"libranza", nota:"Compensa trabajo en fin de semana/festivo" }
+  });
+  toast("Libranza compensatoria asignada");
+}
+async function marcarLibranzaNoNecesaria(eventId, tid){
+  await update(ref(db), { [`asignaciones/${eventId}/${tid}/libranzaCompensatoria`]: "no_aplica" });
+  toast("Marcado como no necesario");
+}
+
+/* ---------- RENDER ---------- */
+function renderBannerLibranzas(){
+  const banner = document.getElementById("bannerLibranzas");
+  const pendientes = obtenerLibranzasPendientes();
+  if(pendientes.length===0){
+    banner.classList.add("hidden");
+    banner.innerHTML = "";
+    return;
+  }
+  banner.classList.remove("hidden");
+  banner.innerHTML = `⚠️ ${pendientes.length} libranza${pendientes.length>1?"s":""} compensatoria${pendientes.length>1?"s":""} pendiente${pendientes.length>1?"s":""} de asignar (trabajo en fin de semana/festivo)
+    <button id="btnVerLibranzasPendientes">Ver</button>`;
+  document.getElementById("btnVerLibranzasPendientes").addEventListener("click", ()=>{
+    document.querySelector('nav.tabs button[data-tab="ausencias"]').click();
+  });
+}
+
+function render(){
+  renderBannerLibranzas();
+  const activeTab = document.querySelector("nav.tabs button.active")?.dataset.tab;
+  if(!activeTab) return;
+  if(activeTab==="sincubrir") renderSinCubrir();
+  if(activeTab==="asignar") renderAsignar();
+  if(activeTab==="tecnico") renderVistaTecnico();
+  if(activeTab==="general") renderVistaGeneral();
+  if(activeTab==="ausencias") renderAusencias();
+  if(activeTab==="admin"){ renderPublicacionSemanas(); renderCalendariosList(); }
+}
+
+function renderSinCubrir(){
+  const cont = document.getElementById("sincubrirList");
+  const eventos = Object.entries(STATE.eventos)
+    .filter(([id])=> !STATE.asignaciones[id] || Object.keys(STATE.asignaciones[id]).length===0)
+    .sort((a,b)=> new Date(a[1].start) - new Date(b[1].start));
+
+  if(eventos.length===0){
+    cont.innerHTML = `<div class="empty-state"><span class="eyebrow">Todo cubierto</span><p>No hay eventos próximos sin técnico asignado.</p></div>`;
+    return;
+  }
+  cont.innerHTML = eventos.map(([id, ev])=>`
+    <div class="event-row">
+      <div>
+        <div class="event-fecha">${fmtFecha(ev.start)}</div>
+      </div>
+      <div style="flex:1;">
+        <div class="event-titulo">${ev.summary}</div>
+        <div class="event-cal">${CALENDARIOS[ev.calendario]?.nombre || ev.calendario}</div>
+      </div>
+      <button class="btn btn-teal" data-goto-asignar="${id}">Asignar</button>
+    </div>
+  `).join("");
+
+  cont.querySelectorAll("[data-goto-asignar]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const id = btn.dataset.gotoAsignar;
+      eventoSeleccionado = id; editandoTecnicoId = null;
+      const ev = STATE.eventos[id];
+      if(ev){
+        weekState.asignar = startOfWeek(new Date(ev.start));
+        const mesInput = document.getElementById("mesAsignaciones");
+        if(mesInput) mesInput.value = ev.start.slice(0,7);
+      }
+      document.querySelector('nav.tabs button[data-tab="asignar"]').click();
+    });
+  });
+}
+
+let asignacionesModo = "semana";
+
+function renderAsignar(){
+  const switchEl = document.getElementById("asignacionesModoSwitch");
+  const mesField = document.getElementById("mesAsignacionesField");
+  const mesInput = document.getElementById("mesAsignaciones");
+
+  if(!switchEl.dataset.wired){
+    switchEl.dataset.wired = "1";
+    switchEl.querySelectorAll("button").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        asignacionesModo = btn.dataset.modo;
+        switchEl.querySelectorAll("button").forEach(b=>b.classList.toggle("active", b===btn));
+        render();
+      });
+    });
+  }
+  if(!mesInput.value) mesInput.value = `${new Date().getFullYear()}-${String(new Date().getMonth()+1).padStart(2,"0")}`;
+  mesInput.onchange = render;
+  mesField.classList.toggle("hidden", asignacionesModo!=="mes");
+
+  if(asignacionesModo==="semana"){
+    renderWeekGrid("asignarWeek", "asignar", { onlySinCubrir:false, clickable:true });
   } else {
-    actionHtml = `
-      <button class="action btn-full" disabled>Completo (${occupiedCount}/${slots.length})</button>
-      <p class="request-note">¿Necesitas igualmente una plaza? Escribe a
-        <a href="mailto:${REQUEST_EMAIL_TO}?subject=${encodeURIComponent('Plaza extra Juan March — ' + day.label + ' ' + day.dateLabel + ' (' + title + ')')}">${REQUEST_EMAIL_TO}</a>
-        indicando el día y la franja (${day.label} ${day.dateLabel}, ${title.toLowerCase()}).</p>
+    renderAsignarMes(mesInput.value);
+  }
+
+  const detalleCard = document.getElementById("asignarDetalleCard");
+  if(eventoSeleccionado && STATE.eventos[eventoSeleccionado]){
+    detalleCard.classList.remove("hidden");
+    renderAsignarDetalle(eventoSeleccionado);
+  } else {
+    detalleCard.classList.add("hidden");
+  }
+}
+
+function renderAsignarMes(mesValue){
+  const [year, month] = mesValue.split("-").map(Number);
+  const diasEnMes = new Date(year, month, 0).getDate();
+  const primerDiaSemana = (new Date(year, month-1, 1).getDay() + 6) % 7; // lunes=0
+  let html = `<div class="month-grid">`;
+  ["L","M","X","J","V","S","D"].forEach(d=> html += `<div class="weekday-label">${d}</div>`);
+  for(let i=0;i<primerDiaSemana;i++) html += `<div></div>`;
+
+  for(let day=1; day<=diasEnMes; day++){
+    const fechaIso = `${year}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+    const eventosDia = Object.entries(STATE.eventos)
+      .filter(([,ev])=> (ev.start||"").slice(0,10) === fechaIso)
+      .sort((a,b)=> new Date(a[1].start) - new Date(b[1].start));
+    const contenido = eventosDia.map(([id,ev])=>{
+      const nTec = Object.keys(STATE.asignaciones[id] || {}).length;
+      const cubierto = nTec>0;
+      return `<div class="week-event ${cubierto?"":"sin-cubrir"} ${eventoSeleccionado===id?"selected":""}" data-event-id="${id}" style="margin-bottom:3px;border-left-color:${colorFor(ev.calendario)};">
+        <span class="week-event-time">${fmtHora(ev.start)}</span>
+        <span class="week-event-title">${ev.summary}</span>
+        ${cubierto?"":`<span class="week-event-pendiente">Sin cubrir</span>`}
+      </div>`;
+    }).join("");
+    html += `<div class="day-cell" style="min-height:120px;"><div class="day-num">${day}</div>${contenido}</div>`;
+  }
+  html += `</div>`;
+
+  const cont = document.getElementById("asignarWeek");
+  cont.innerHTML = html;
+  cont.querySelectorAll("[data-event-id]").forEach(card=>{
+    card.addEventListener("click", ()=>{
+      eventoSeleccionado = card.dataset.eventId; editandoTecnicoId = null;
+      render();
+    });
+  });
+}
+
+/* Duración en horas de un horario "HH:MM–HH:MM" (contempla turnos que cruzan medianoche) */
+function parseDuracionHoras(horarioStr){
+  const m = (horarioStr||"").match(/^(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})$/);
+  if(!m) return null;
+  const h1=+m[1], mi1=+m[2], h2=+m[3], mi2=+m[4];
+  let inicio = h1*60+mi1, fin = h2*60+mi2;
+  if(fin <= inicio) fin += 24*60;
+  return (fin-inicio)/60;
+}
+
+/* Calcula un horario HH:MM–HH:MM a partir del evento, aplicando minutos de margen antes/después */
+function calcularHorarioConMargenes(evento, minAntes, minDespues){
+  if(!evento.start || !evento.start.includes("T")) return "";
+  const inicio = new Date(evento.start);
+  const fin = new Date(evento.end || evento.start);
+  inicio.setMinutes(inicio.getMinutes() - (minAntes||0));
+  fin.setMinutes(fin.getMinutes() + (minDespues||0));
+  const fmt = (d)=> d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
+  return `${fmt(inicio)}–${fmt(fin)}`;
+}
+
+function renderAsignarDetalle(eventId){
+  const cont = document.getElementById("asignarDetalle");
+  const evento = STATE.eventos[eventId];
+  if(!evento){ cont.innerHTML = ""; return; }
+  const asign = STATE.asignaciones[eventId] || {};
+
+  const eventoEsFindeFestivo = esFindeOFestivo(evento.start);
+  const asignadosHtml = Object.entries(asign).map(([tid,datos])=>{
+    const nombre = STATE.tecnicos[tid]?.nombre || tid;
+    const lugarTxt = [datos.lugar, datos.sala].filter(Boolean).join(" · ");
+    const libranzaPendiente = eventoEsFindeFestivo && !datos.libranzaCompensatoria;
+    return `<span class="chip"><span class="avatar">${initials(nombre)}</span>${nombre}${datos.tipoAsignacion?` · ${datos.tipoAsignacion}`:""}${datos.horario?` · ${datos.horario}`:""}${lugarTxt?` · 📍 ${lugarTxt}`:""}${datos.descansoMinutos?` · desc. ${datos.descansoMinutos} min`:""}${libranzaPendiente?` · ⚠️ libranza pendiente`:""}
+      ${isAdmin?`<button data-editar="${tid}" title="Editar">✎</button><button data-quitar="${tid}" title="Quitar">✕</button>`:""}</span>`;
+  }).join("") || `<p class="muted">Ningún técnico asignado todavía.</p>`;
+
+  const notaActual = evento.notaInterna || "";
+
+  const editando = editandoTecnicoId && asign[editandoTecnicoId];
+  let formAsignacionHtml = "";
+
+  if(editando){
+    const datos = asign[editandoTecnicoId];
+    const nombreEdit = STATE.tecnicos[editandoTecnicoId]?.nombre || editandoTecnicoId;
+    const salasEdit = salasDeCalendario(evento.calendario);
+    const lugarEditDefecto = datos.lugar || lugarDefectoCalendario(evento.calendario);
+    formAsignacionHtml = `
+      <p style="margin:0 0 10px;font-weight:700;color:var(--teal);">Editando asignación de ${nombreEdit}</p>
+      <div class="row row-compact">
+        <div class="field">
+          <label>Tipo de asignación</label>
+          <select id="editTipoAsignacion">
+            <option value="">Selecciona tipo…</option>
+            ${TIPOS_ASIGNACION.map(t=>`<option value="${t}" ${t===datos.tipoAsignacion?"selected":""}>${t}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field">
+          <label>Horario</label>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="editHorario" placeholder="09:00–18:00" value="${datos.horario||""}">
+            <button type="button" class="btn btn-ghost" id="btnHorarioOficinaEdit" title="Usar horario de Oficina Scope de ${nombreEdit}" style="white-space:nowrap;">📋 Oficina</button>
+          </div>
+        </div>
+      </div>
+      <div class="row row-compact" style="align-items:flex-end;">
+        <div class="field" style="max-width:170px;">
+          <label style="display:flex;align-items:center;gap:6px;">
+            <input type="checkbox" id="editDescansoActivo" style="width:auto;" ${datos.descansoMinutos?"checked":""}>
+            Descanso
+          </label>
+        </div>
+        <div class="field" style="max-width:130px;">
+          <input type="number" id="editDescansoMinutos" value="${datos.descansoMinutos||15}" min="0" step="5" ${datos.descansoMinutos?"":"disabled"} placeholder="min">
+        </div>
+      </div>
+      <details class="opciones-avanzadas">
+        <summary>Más opciones (lugar, sala, montaje/desmontaje)</summary>
+        <div class="row row-compact">
+          <div class="field">
+            <label>Lugar de trabajo</label>
+            <input type="text" id="editLugar" value="${lugarEditDefecto}">
+          </div>
+          <div class="field">
+            <label>Sala</label>
+            ${salasEdit.length ? `<select id="editSala">
+              <option value="">Sin sala</option>
+              ${salasEdit.map(s=>`<option value="${s}" ${s===datos.sala?"selected":""}>${s}</option>`).join("")}
+            </select>` : `<input type="text" id="editSala" value="${datos.sala||""}" placeholder="Si aplica">`}
+          </div>
+        </div>
+        <div class="row row-compact">
+          <div class="field">
+            <label>Montaje/preparación antes (min)</label>
+            <input type="number" id="editMontajeAntes" value="0" min="0" step="15">
+          </div>
+          <div class="field">
+            <label>Desmontaje/edición después (min)</label>
+            <input type="number" id="editDesmontajeDespues" value="0" min="0" step="15">
+          </div>
+        </div>
+      </details>
+      ${esFindeOFestivo(evento.start) ? `
+      <div class="row" style="background:#FDE7E1;border-radius:8px;padding:10px 12px;margin:10px 0 12px;">
+        <div class="field" style="margin-bottom:0;">
+          <label style="color:#7A2E1D;">⚠️ Este evento es en fin de semana/festivo — libranza compensatoria</label>
+          <input type="date" id="editLibranzaCompensatoria" value="${(datos.libranzaCompensatoria && datos.libranzaCompensatoria!=='no_aplica') ? datos.libranzaCompensatoria : ''}">
+          <p class="muted" style="margin-top:4px;">Si no la indicas ahora, quedará pendiente y aparecerá como aviso hasta que se asigne.</p>
+        </div>
+      </div>` : ""}
+      <button class="btn btn-amber" id="btnGuardarEdicion">Guardar cambios</button>
+      <button class="btn btn-ghost" id="btnCancelarEdicion">Cancelar</button>
+    `;
+  } else {
+    const tecnicosDisponibles = Object.entries(STATE.tecnicos)
+      .filter(([tid])=> !asign[tid])
+      .sort((a,b)=> a[1].nombre.localeCompare(b[1].nombre,"es"));
+    const opcionesTipo = `<option value="">Tipo…</option>${TIPOS_ASIGNACION.map(t=>`<option value="${t}">${t}</option>`).join("")}`;
+    const normalizar = (s)=> s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+    const checklistHtml = tecnicosDisponibles.length
+      ? `<input type="text" id="buscadorTecnicos" placeholder="Buscar técnico por nombre…" autocomplete="off" style="margin-bottom:6px;">
+         <div class="tecnico-checklist" id="tecnicoChecklist">${tecnicosDisponibles.map(([tid,t])=>
+          `<div class="check-item-row" data-nombre="${normalizar(t.nombre)}">
+            <label class="check-item"><input type="checkbox" class="chk-nuevo-tecnico" value="${tid}" data-tid="${tid}"> ${t.nombre}</label>
+            <select class="sel-tipo-nuevo" data-tid="${tid}" disabled>${opcionesTipo}</select>
+          </div>`
+        ).join("")}</div>
+        <p class="muted" id="checklistVacio" style="display:none;margin:6px 0 0;">Ningún técnico coincide con la búsqueda.</p>`
+      : `<p class="muted">Todos los técnicos ya están asignados a este evento.</p>`;
+    const horarioDefecto = calcularHorarioConMargenes(evento, 0, 0);
+    const salasNuevo = salasDeCalendario(evento.calendario);
+    const lugarNuevoDefecto = lugarDefectoCalendario(evento.calendario);
+    formAsignacionHtml = `
+      <div class="field">
+        <label>Añadir técnico(s) — marca varios y elige el tipo de asignación de cada uno</label>
+        ${checklistHtml}
+      </div>
+      <div class="row row-compact">
+        <div class="field">
+          <label>Horario (se calcula solo, ajústalo si hace falta; se aplica a todos los marcados)</label>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="nuevoHorario" placeholder="09:00–18:00" value="${horarioDefecto}">
+            <button type="button" class="btn btn-ghost" id="btnHorarioOficinaNuevo" title="Usar horario de Oficina Scope" style="white-space:nowrap;">📋 Oficina</button>
+          </div>
+        </div>
+      </div>
+      <div class="row row-compact" style="align-items:flex-end;">
+        <div class="field" style="max-width:170px;">
+          <label style="display:flex;align-items:center;gap:6px;">
+            <input type="checkbox" id="nuevoDescansoActivo" style="width:auto;">
+            Descanso
+          </label>
+        </div>
+        <div class="field" style="max-width:130px;">
+          <input type="number" id="nuevoDescansoMinutos" value="15" min="0" step="5" placeholder="min">
+        </div>
+      </div>
+      <p class="muted" id="descansoAutoHint" style="margin-top:-6px;"></p>
+      <details class="opciones-avanzadas">
+        <summary>Más opciones (lugar, sala, montaje/desmontaje)</summary>
+        <div class="row row-compact">
+          <div class="field">
+            <label>Lugar de trabajo</label>
+            <input type="text" id="nuevoLugar" value="${lugarNuevoDefecto}">
+          </div>
+          <div class="field">
+            <label>Sala</label>
+            ${salasNuevo.length ? `<select id="nuevoSala">
+              <option value="">Sin sala</option>
+              ${salasNuevo.map(s=>`<option value="${s}">${s}</option>`).join("")}
+            </select>` : `<input type="text" id="nuevoSala" placeholder="Si aplica">`}
+          </div>
+        </div>
+        <div class="row row-compact">
+          <div class="field">
+            <label>Montaje/preparación antes (min)</label>
+            <input type="number" id="nuevoMontajeAntes" value="0" min="0" step="15">
+          </div>
+          <div class="field">
+            <label>Desmontaje/edición después (min)</label>
+            <input type="number" id="nuevoDesmontajeDespues" value="0" min="0" step="15">
+          </div>
+        </div>
+      </details>
+      ${esFindeOFestivo(evento.start) ? `
+      <div class="row" style="background:#FDE7E1;border-radius:8px;padding:10px 12px;margin:10px 0 12px;">
+        <div class="field" style="margin-bottom:0;">
+          <label style="color:#7A2E1D;">⚠️ Este evento es en fin de semana/festivo — libranza compensatoria (se aplica a todos los marcados)</label>
+          <input type="date" id="nuevoLibranzaCompensatoria">
+          <p class="muted" style="margin-top:4px;">Si no la indicas ahora, quedará pendiente y aparecerá como aviso hasta que se asigne (puedes ponerla luego individualmente si cada técnico necesita un día distinto).</p>
+        </div>
+      </div>` : ""}
+      <button class="btn btn-amber" id="btnAsignar">Asignar seleccionados</button>
     `;
   }
 
-  el.innerHTML = `
-    <div class="franja-head">
-      <span class="franja-title">${title}</span>
-      <span class="franja-count">${occupiedCount}/${slots.length} ocupadas</span>
+  cont.innerHTML = `
+    <p class="muted" style="margin-top:0;">${CALENDARIOS[evento.calendario]?.nombre || evento.calendario} · ${fmtFecha(evento.start)} · ${fmtHora(evento.start)}–${fmtHora(evento.end)}
+      <button class="btn btn-ghost" id="btnCerrarDetalle" style="float:right;">Cerrar</button>
+    </p>
+    <div class="field">
+      <label>Descripción del evento</label>
+      <textarea id="notaEvento" rows="2" placeholder="Notas internas: material especial, punto de encuentro, contacto in situ…" ${isAdmin?"":"disabled"}>${notaActual}</textarea>
+      ${isAdmin?`<button class="btn btn-ghost" id="btnGuardarNota" style="margin-top:6px;">Guardar descripción</button>`:""}
+      <p class="muted" style="margin-top:4px;">Esta nota es solo para uso interno de la app; no se envía a Google Calendar.</p>
     </div>
-    <div class="slot-list">${listHtml}</div>
-    ${actionHtml}
+    <hr style="border:none;border-top:1px solid var(--line);margin:16px 0;">
+    <div>${asignadosHtml}</div>
+    ${isAdmin ? `
+    <hr style="border:none;border-top:1px solid var(--line);margin:16px 0;">
+    ${formAsignacionHtml}
+    <hr style="border:none;border-top:1px solid var(--line);margin:16px 0;">
+    ${(evento.calendarId && !evento.soloLectura) ? `
+    <button class="btn btn-danger" id="btnEliminarEvento">Eliminar evento (app y Calendar)</button>
+    <button class="btn btn-ghost" id="btnQuitarSoloApp">Solo quitar de la app</button>
+    <p class="muted">"Eliminar evento" lo borra también en Google Calendar, sin notificar a nadie. "Solo quitar de la app" es para cuando ya lo has borrado tú en Calendar y aquí no se ha actualizado todavía.</p>
+    ` : `
+    <button class="btn btn-ghost" id="btnQuitarSoloApp">Quitar de la app</button>
+    <p class="muted">Este calendario es de solo lectura (no tenemos permisos de escritura sobre el origen), así que solo se puede quitar de la app. Si sigue existiendo en el calendario original, volverá a aparecer en la próxima sincronización.</p>
+    `}
+    ` : `<p class="muted">Inicia sesión como admin para modificar asignaciones.</p>`}
   `;
-  return el;
-}
 
-function renderWeekTabs(){
-  weekTabsEl.innerHTML = "";
-  for(let w = 0; w < WEEKS_VISIBLE; w++){
-    const btn = document.createElement("button");
-    btn.className = "week-tab" + (w === selectedWeekOffset ? " active" : "");
-    btn.dataset.week = w;
-    btn.textContent = weekLabel(w);
-    weekTabsEl.appendChild(btn);
+  document.getElementById("btnCerrarDetalle").addEventListener("click", cerrarModalAsignacion);
+
+  const btnGuardarNota = document.getElementById("btnGuardarNota");
+  if(btnGuardarNota){
+    btnGuardarNota.addEventListener("click", ()=>{
+      guardarNotaEvento(eventId, document.getElementById("notaEvento").value);
+    });
+  }
+
+  const btnEliminar = document.getElementById("btnEliminarEvento");
+  if(btnEliminar){
+    btnEliminar.addEventListener("click", async ()=>{
+      if(!confirm("¿Eliminar este evento? Se borrará también en Google Calendar (sin avisar a nadie) y no se puede deshacer.")) return;
+      try{
+        await calendarFetch(`calendars/${encodeURIComponent(evento.calendarId)}/events/${eventId}?sendUpdates=none`, { method:"DELETE" });
+        await remove(ref(db, `eventos/${eventId}`));
+        await remove(ref(db, `asignaciones/${eventId}`));
+        cerrarModalAsignacion();
+        toast("Evento eliminado en la app y en Calendar");
+      }catch(err){
+        toast("No se pudo eliminar: " + err.message);
+      }
+    });
+  }
+  const btnQuitarApp = document.getElementById("btnQuitarSoloApp");
+  if(btnQuitarApp){
+    btnQuitarApp.addEventListener("click", async ()=>{
+      if(!confirm("¿Quitar este evento solo de la app? Esto no borra nada en Google Calendar.")) return;
+      await remove(ref(db, `eventos/${eventId}`));
+      await remove(ref(db, `asignaciones/${eventId}`));
+      cerrarModalAsignacion();
+      toast("Evento quitado de la app");
+    });
+  }
+
+  cont.querySelectorAll("[data-quitar]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      if(editandoTecnicoId===btn.dataset.quitar) editandoTecnicoId = null;
+      desasignarTecnico(eventId, btn.dataset.quitar);
+    });
+  });
+  cont.querySelectorAll("[data-editar]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      editandoTecnicoId = btn.dataset.editar;
+      renderAsignarDetalle(eventId);
+    });
+  });
+
+  if(editando){
+    const btnCancelar = document.getElementById("btnCancelarEdicion");
+    if(btnCancelar) btnCancelar.addEventListener("click", ()=>{
+      editandoTecnicoId = null;
+      renderAsignarDetalle(eventId);
+    });
+
+    const inputAntes = document.getElementById("editMontajeAntes");
+    const inputDespues = document.getElementById("editDesmontajeDespues");
+    const inputHorario = document.getElementById("editHorario");
+    const chkDescanso = document.getElementById("editDescansoActivo");
+    const inputMinutos = document.getElementById("editDescansoMinutos");
+    const recalcular = ()=>{
+      const antes = parseInt(inputAntes.value,10) || 0;
+      const despues = parseInt(inputDespues.value,10) || 0;
+      inputHorario.value = calcularHorarioConMargenes(evento, antes, despues);
+    };
+    if(inputAntes) inputAntes.addEventListener("input", recalcular);
+    if(inputDespues) inputDespues.addEventListener("input", recalcular);
+    if(chkDescanso) chkDescanso.addEventListener("change", ()=>{ inputMinutos.disabled = !chkDescanso.checked; });
+    const btnHorarioOficinaEdit = document.getElementById("btnHorarioOficinaEdit");
+    if(btnHorarioOficinaEdit){
+      btnHorarioOficinaEdit.addEventListener("click", ()=>{
+        inputHorario.value = horarioOficinaDefecto(nombreEdit);
+      });
+    }
+
+    const btnGuardarEdicion = document.getElementById("btnGuardarEdicion");
+    if(btnGuardarEdicion){
+      btnGuardarEdicion.addEventListener("click", async ()=>{
+        const tipoAsignacion = document.getElementById("editTipoAsignacion").value;
+        if(!tipoAsignacion) return toast("Elige el tipo de asignación");
+        const horario = inputHorario.value;
+        const descansoMinutos = chkDescanso.checked ? (parseInt(inputMinutos.value,10) || 0) : null;
+        const lugar = document.getElementById("editLugar").value;
+        const sala = document.getElementById("editSala").value;
+        const inputLibranza = document.getElementById("editLibranzaCompensatoria");
+        const libranzaCompensatoria = inputLibranza ? (inputLibranza.value || null) : undefined;
+
+        const conflictos = obtenerConflictosHorario(editandoTecnicoId, eventId, evento.start.slice(0,10), horario);
+        if(conflictos.length){
+          const nombreTecnico = STATE.tecnicos[editandoTecnicoId]?.nombre || editandoTecnicoId;
+          if(!confirm(mensajeConflictosHorario(nombreTecnico, conflictos))) return;
+        }
+
+        // Si había una libranza compensatoria puesta antes y ahora se borra o se cambia de fecha,
+        // eliminamos la entrada anterior en Otras asignaciones (solo si la creó la propia app),
+        // así el día vuelve automáticamente a mostrar Oficina Scope por defecto.
+        const anterior = asign[editandoTecnicoId]?.libranzaCompensatoria;
+        if(anterior && anterior!=="no_aplica" && anterior!==libranzaCompensatoria){
+          const entradaAnterior = STATE.ausencias[editandoTecnicoId]?.[anterior];
+          if(entradaAnterior?.tipo==="libranza" && entradaAnterior?.nota==="Compensa trabajo en fin de semana/festivo"){
+            await removeAusencia(editandoTecnicoId, anterior);
+          }
+        }
+
+        asignarTecnico(eventId, editandoTecnicoId, horario, descansoMinutos, tipoAsignacion, lugar, sala, libranzaCompensatoria);
+        editandoTecnicoId = null;
+      });
+    }
+    return;
+  }
+
+  const inputAntes = document.getElementById("nuevoMontajeAntes");
+  const inputDespues = document.getElementById("nuevoDesmontajeDespues");
+  const inputHorario = document.getElementById("nuevoHorario");
+  const chkDescanso = document.getElementById("nuevoDescansoActivo");
+  const inputMinutos = document.getElementById("nuevoDescansoMinutos");
+  const hintDescanso = document.getElementById("descansoAutoHint");
+
+  const evaluarDescansoAuto = ()=>{
+    const horas = parseDuracionHoras(inputHorario.value);
+    if(horas !== null && horas >= 6){
+      chkDescanso.checked = true;
+      if(!inputMinutos.value || inputMinutos.value==="0") inputMinutos.value = 15;
+      hintDescanso.textContent = `El turno dura ${horas.toFixed(1).replace(".0","")} h (6 o más), así que se ha marcado un descanso de 15 min automáticamente. Puedes desmarcarlo o ajustar los minutos si no aplica.`;
+    } else {
+      chkDescanso.checked = false;
+      hintDescanso.textContent = horas!==null ? `El turno dura ${horas.toFixed(1).replace(".0","")} h. Márcalo a mano si aún así hace falta descanso.` : "";
+    }
+    inputMinutos.disabled = !chkDescanso.checked;
+  };
+  const recalcularHorario = ()=>{
+    const antes = parseInt(inputAntes.value,10) || 0;
+    const despues = parseInt(inputDespues.value,10) || 0;
+    inputHorario.value = calcularHorarioConMargenes(evento, antes, despues);
+    evaluarDescansoAuto();
+  };
+  if(inputAntes) inputAntes.addEventListener("input", recalcularHorario);
+  if(inputDespues) inputDespues.addEventListener("input", recalcularHorario);
+  if(inputHorario) inputHorario.addEventListener("change", evaluarDescansoAuto);
+  if(chkDescanso) chkDescanso.addEventListener("change", ()=>{ inputMinutos.disabled = !chkDescanso.checked; });
+  if(inputHorario) evaluarDescansoAuto();
+
+  cont.querySelectorAll(".chk-nuevo-tecnico").forEach(chk=>{
+    chk.addEventListener("change", ()=>{
+      const sel = cont.querySelector(`.sel-tipo-nuevo[data-tid="${chk.dataset.tid}"]`);
+      if(sel){ sel.disabled = !chk.checked; if(!chk.checked) sel.value = ""; }
+    });
+  });
+
+  const btnHorarioOficinaNuevo = document.getElementById("btnHorarioOficinaNuevo");
+  if(btnHorarioOficinaNuevo){
+    btnHorarioOficinaNuevo.addEventListener("click", ()=>{
+      const marcados = Array.from(cont.querySelectorAll(".chk-nuevo-tecnico:checked"));
+      if(marcados.length === 1){
+        const nombre = STATE.tecnicos[marcados[0].dataset.tid]?.nombre || "";
+        inputHorario.value = horarioOficinaDefecto(nombre);
+      } else {
+        inputHorario.value = AUSENCIA_HORARIO_DEFECTO.oficina;
+        if(marcados.length > 1) toast("Horario estándar aplicado. Revisa si alguno tiene jornada reducida (Cristina, Patricia) y ajústalo tras asignar.");
+      }
+      evaluarDescansoAuto();
+    });
+  }
+
+  const buscador = document.getElementById("buscadorTecnicos");
+  if(buscador){
+    const normalizar = (s)=> s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+    buscador.addEventListener("input", ()=>{
+      const term = normalizar(buscador.value.trim());
+      const filas = cont.querySelectorAll("#tecnicoChecklist .check-item-row");
+      let visibles = 0;
+      filas.forEach(fila=>{
+        const coincide = fila.dataset.nombre.includes(term);
+        fila.style.display = coincide ? "flex" : "none";
+        if(coincide) visibles++;
+      });
+      const vacio = document.getElementById("checklistVacio");
+      if(vacio) vacio.style.display = visibles===0 ? "block" : "none";
+    });
+  }
+
+  const btnAsignar = document.getElementById("btnAsignar");
+  if(btnAsignar){
+    btnAsignar.addEventListener("click", ()=>{
+      const marcados = Array.from(cont.querySelectorAll(".chk-nuevo-tecnico:checked"));
+      if(marcados.length===0) return toast("Marca al menos un técnico");
+      const asignacionesLista = [];
+      for(const chk of marcados){
+        const sel = cont.querySelector(`.sel-tipo-nuevo[data-tid="${chk.dataset.tid}"]`);
+        const tipoAsignacion = sel ? sel.value : "";
+        if(!tipoAsignacion) return toast("Elige el tipo de asignación para cada técnico marcado");
+        asignacionesLista.push({ tid: chk.dataset.tid, tipoAsignacion });
+      }
+      const horario = inputHorario.value;
+      const fechaIso = evento.start.slice(0,10);
+      for(const {tid} of asignacionesLista){
+        const conflictos = obtenerConflictosHorario(tid, eventId, fechaIso, horario);
+        if(conflictos.length){
+          const nombreTecnico = STATE.tecnicos[tid]?.nombre || tid;
+          if(!confirm(mensajeConflictosHorario(nombreTecnico, conflictos))) return;
+        }
+      }
+      const descansoMinutos = chkDescanso.checked ? (parseInt(inputMinutos.value,10) || 0) : null;
+      const lugar = document.getElementById("nuevoLugar")?.value || "";
+      const sala = document.getElementById("nuevoSala")?.value || "";
+      const libranzaCompensatoria = document.getElementById("nuevoLibranzaCompensatoria")?.value || null;
+      asignarVariosTecnicos(eventId, asignacionesLista, horario, descansoMinutos, lugar, sala, libranzaCompensatoria);
+    });
   }
 }
 
-function renderDayTabs(days, todayKey){
-  dayTabsEl.innerHTML = "";
-  days.forEach(day => {
-    const btn = document.createElement("button");
-    btn.className = "day-tab"
-      + (day.key === selectedDayKey ? " active" : "")
-      + (day.key === todayKey ? " today" : "")
-      + (day.holiday ? " holiday" : "");
-    btn.dataset.key = day.key;
-    btn.innerHTML = `<span class="day-tab-name">${day.shortLabel}</span><span class="day-tab-date">${day.dateLabel}</span>`;
-    dayTabsEl.appendChild(btn);
-  });
+function eventosDelDia(fechaIso){
+  return Object.entries(STATE.eventos)
+    .filter(([,ev])=> (ev.start||"").slice(0,10) === fechaIso)
+    .sort((a,b)=> new Date(a[1].start) - new Date(b[1].start));
 }
 
-function refreshWithCurrentData(){
-  daysRef.once("value").then(snapshot => {
-    const data = snapshot.val();
-    if(!data) return;
-    renderAll(data);
-  });
+let tecnicoModo = "semana";
+
+function renderVistaTecnico(){
+  const selTec = document.getElementById("selectTecnico");
+  const mesInput = document.getElementById("mesTecnico");
+  const mesField = document.getElementById("mesTecnicoField");
+  const switchEl = document.getElementById("tecnicoModoSwitch");
+
+  if(!selTec.dataset.filled){
+    selTec.innerHTML = Object.entries(STATE.tecnicos).map(([id,t])=>`<option value="${id}">${t.nombre}</option>`).join("");
+    selTec.dataset.filled = "1";
+    selTec.onchange = ()=>{ cerrarEditorDiaTecnico(); renderVistaTecnico(); };
+  }
+  if(!mesInput.value) mesInput.value = `${new Date().getFullYear()}-${String(new Date().getMonth()+1).padStart(2,"0")}`;
+  mesInput.onchange = renderVistaTecnico;
+
+  if(!switchEl.dataset.wired){
+    switchEl.dataset.wired = "1";
+    switchEl.querySelectorAll("button").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        tecnicoModo = btn.dataset.modo;
+        switchEl.querySelectorAll("button").forEach(b=>b.classList.toggle("active", b===btn));
+        renderVistaTecnico();
+      });
+    });
+  }
+  mesField.classList.toggle("hidden", tecnicoModo!=="mes");
+
+  const tecnicoId = selTec.value;
+  const grid = document.getElementById("tecnicoGrid");
+  if(!tecnicoId){ grid.innerHTML = `<p class="muted">Carga la lista de técnicos desde Admin.</p>`; return; }
+
+  if(tecnicoModo === "semana") renderTecnicoSemana(tecnicoId, grid);
+  else renderTecnicoMes(tecnicoId, mesInput.value, grid);
 }
 
-weekTabsEl.addEventListener("click", e => {
-  const btn = e.target.closest(".week-tab");
-  if(!btn) return;
-  selectedWeekOffset = Number(btn.dataset.week);
-  selectedDayKey = null;
-  refreshWithCurrentData();
-});
+/* Parsea "HH:MM–HH:MM" a minutos desde medianoche, contemplando turnos que cruzan la medianoche */
+function parseRangoMinutos(str){
+  const m = (str||"").match(/^(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})$/);
+  if(!m) return null;
+  const h1=+m[1], mi1=+m[2], h2=+m[3], mi2=+m[4];
+  let inicio = h1*60+mi1, fin = h2*60+mi2;
+  if(fin <= inicio) fin += 24*60;
+  return { inicio, fin };
+}
 
-dayTabsEl.addEventListener("click", e => {
-  const btn = e.target.closest(".day-tab");
-  if(!btn) return;
-  selectedDayKey = btn.dataset.key;
-  refreshWithCurrentData();
-});
-
-/* ===================== Acciones: coger / liberar ===================== */
-
-contentEl.addEventListener("click", e => {
-  const btn = e.target.closest("button[data-action]");
-  if(!btn) return;
-
-  if(!me){ askName(); return; }
-
-  const dayKey = btn.dataset.day;
-  const franja = btn.dataset.franja;
-  const action = btn.dataset.action;
-
-  const slotsRef = db.ref(`juanmarch/days/${dayKey}/${franja}`);
-
-  slotsRef.transaction(current => {
-    if(!current) return current;
-    const slots = [...current];
-    if(action === "release"){
-      const idx = slots.findIndex(s => s === me);
-      if(idx === -1) return current;
-      slots[idx] = "";
-      return slots;
-    }
-    if(action === "claim"){
-      // Evita que la misma persona coja dos plazas en la misma franja/día
-      if(slots.includes(me)) return current;
-      const idx = slots.findIndex(s => !s);
-      if(idx === -1) return current; // se llenó justo antes
-      slots[idx] = me;
-      return slots;
-    }
-    return current;
+/* Comprueba si asignar a un técnico en un horario nuevo se solapa con otro evento distinto
+   ya asignado ese mismo día. Devuelve la lista de conflictos (evento + horario) encontrados. */
+function obtenerConflictosHorario(tecnicoId, eventoIdActual, fechaIso, horarioNuevo){
+  const rangoNuevo = parseRangoMinutos(horarioNuevo);
+  if(!rangoNuevo) return []; // sin horario definido, no podemos comparar
+  const conflictos = [];
+  eventosDelDia(fechaIso).forEach(([id, ev])=>{
+    if(id === eventoIdActual) return;
+    const datos = STATE.asignaciones[id]?.[tecnicoId];
+    if(!datos) return;
+    const rangoExistente = parseRangoMinutos(datos.horario);
+    if(!rangoExistente) return;
+    const seSolapan = rangoNuevo.inicio < rangoExistente.fin && rangoExistente.inicio < rangoNuevo.fin;
+    if(seSolapan) conflictos.push({ evento: ev, horario: datos.horario });
   });
-});
+  return conflictos;
+}
+function mensajeConflictosHorario(nombreTecnico, conflictos){
+  const detalle = conflictos.map(c => `"${c.evento.summary}" (${c.horario})`).join(", ");
+  return `${nombreTecnico} ya está asignado ese día a ${detalle}, y el horario se solapa con esta asignación.\n\n¿Asignar de todas formas?`;
+}
 
-/* Registro del service worker */
-if("serviceWorker" in navigator){
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("service-worker.js").catch(err => {
-      console.warn("No se pudo registrar el service worker:", err);
+// Franja de referencia para la mini línea de tiempo (06:00–02:00, cubre turnos hasta bien entrada la noche)
+const TIMELINE_INICIO = 6*60;
+const TIMELINE_FIN = 26*60;
+
+function timelineHTML(rango){
+  if(!rango) return "";
+  const total = TIMELINE_FIN - TIMELINE_INICIO;
+  const left = Math.max(0, Math.min(100, (rango.inicio-TIMELINE_INICIO)/total*100));
+  const rightRaw = Math.max(0, Math.min(100, (rango.fin-TIMELINE_INICIO)/total*100));
+  const width = Math.max(2, rightRaw-left);
+  return `<div class="turno-timeline"><span class="turno-timeline-bar" style="left:${left}%;width:${width}%;"></span></div>`;
+}
+
+function celdaDiaTecnico(tecnicoId, fechaIso, extraClass=""){
+  const ausencia = STATE.ausencias[tecnicoId]?.[fechaIso];
+  const eventosDia = eventosDelDia(fechaIso).filter(([id])=> STATE.asignaciones[id]?.[tecnicoId]);
+  let cls = "day-cell " + extraClass;
+  let contenido = "";
+  const lugarSalaHTML = (lugar, sala) => (lugar||sala) ? `<div class="turno-lugar">📍 ${[lugar,sala].filter(Boolean).join(" · ")}</div>` : "";
+  if(ausencia){
+    cls += ` ausencia-${ausencia.tipo}`;
+    if(ausencia.tipo==="oficina" || ausencia.tipo==="manual" || ausencia.tipo==="teletrabajo"){
+      contenido = `<div class="turno-block" style="border-left-color:${AUSENCIA_COLORS[ausencia.tipo]};">
+        <div class="turno-cliente">${AUSENCIA_LABELS[ausencia.tipo]}</div>
+        ${ausencia.tipoAsignacion ? `<div class="turno-tipo">${ausencia.tipoAsignacion}</div>` : ""}
+        ${ausencia.horario ? `<div class="turno-horario" style="font-size:12px;">${ausencia.horario}</div>` : ""}
+        ${lugarSalaHTML(ausencia.lugar, ausencia.sala)}
+        ${ausencia.descansoMinutos ? `<div class="turno-descanso">☕ ${ausencia.descansoMinutos} min descanso</div>` : ""}
+        ${ausencia.nota ? `<div class="turno-nota">${ausencia.nota}</div>` : ""}
+      </div>`;
+    } else {
+      contenido = `<div class="tag">${AUSENCIA_LABELS[ausencia.tipo]}</div>`;
+    }
+  } else if(eventosDia.length){
+    cls += " tiene-evento";
+    contenido = eventosDia.map(([id,ev])=>{
+      const datos = STATE.asignaciones[id][tecnicoId];
+      const rango = parseRangoMinutos(datos.horario);
+      const horaOficialActo = `${fmtHora(ev.start)}${ev.end && ev.end!==ev.start ? `–${fmtHora(ev.end)}` : ""}`;
+      let horarioDistintoDelActo = false;
+      if(rango && ev.start && ev.start.includes("T")){
+        const inicioActoMin = new Date(ev.start).getHours()*60 + new Date(ev.start).getMinutes();
+        const finActoMin = ev.end && ev.end.includes("T") ? (new Date(ev.end).getHours()*60 + new Date(ev.end).getMinutes()) : inicioActoMin;
+        horarioDistintoDelActo = rango.inicio !== inicioActoMin || (rango.fin%1440) !== finActoMin;
+      }
+      return `<div class="turno-block" style="border-left-color:${colorFor(ev.calendario)};">
+        ${datos.horario ? `<div class="turno-horario">${datos.horario.replace(/[–-]/, " → ")}</div>` : ""}
+        ${horarioDistintoDelActo ? `<div class="turno-acto-hora">🎬 Acto: ${horaOficialActo}</div>` : ""}
+        ${timelineHTML(rango)}
+        <div class="turno-cliente">${ev.summary}</div>
+        ${datos.tipoAsignacion ? `<div class="turno-tipo">${datos.tipoAsignacion}</div>` : ""}
+        ${lugarSalaHTML(datos.lugar, datos.sala)}
+        ${datos.descansoMinutos ? `<div class="turno-descanso">☕ ${datos.descansoMinutos} min descanso</div>` : ""}
+      </div>`;
+    }).join("");
+  } else if(esDiaLaborable(parseIsoLocal(fechaIso)) && !SIN_OFICINA_DEFECTO.includes(STATE.tecnicos[tecnicoId]?.nombre || "")){
+    // Sin ausencia ni evento: por defecto está en Oficina Scope entre semana
+    // (excepto personal externo/esporádico, que no tiene nada asignado por defecto)
+    cls += " ausencia-oficina";
+    const nombreTecnico = STATE.tecnicos[tecnicoId]?.nombre || "";
+    contenido = `<div class="turno-block turno-defecto" style="border-left-color:${AUSENCIA_COLORS.oficina};">
+      <div class="turno-cliente">Oficina Scope</div>
+      <div class="turno-horario" style="font-size:12px;">${horarioOficinaDefecto(nombreTecnico)}</div>
+      <div class="turno-lugar">📍 Scope</div>
+      <div class="turno-nota">Por defecto</div>
+    </div>`;
+  }
+  return { cls, contenido };
+}
+
+
+/* Duración neta de un turno en horas (resta el descanso, si lo tiene) */
+function duracionTurnoHoras(datos){
+  const rango = parseRangoMinutos(datos.horario);
+  if(!rango) return 0;
+  let horas = (rango.fin - rango.inicio) / 60;
+  if(datos.descansoMinutos) horas -= datos.descansoMinutos / 60;
+  return Math.max(0, horas);
+}
+/* Suma la duración de todos los tramos "HH:MM–HH:MM" que aparezcan en un texto libre (para horarios partidos, ej. Oficina Scope) */
+function horasDesdeTextoLibre(str){
+  if(!str) return 0;
+  const regex = /(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})/g;
+  let total = 0, m;
+  while((m = regex.exec(str))){
+    let inicio = (+m[1])*60 + (+m[2]), fin = (+m[3])*60 + (+m[4]);
+    if(fin <= inicio) fin += 24*60;
+    total += (fin-inicio)/60;
+  }
+  return total;
+}
+function horasDiaTecnico(tecnicoId, fechaIso){
+  const ausencia = STATE.ausencias[tecnicoId]?.[fechaIso];
+  if(ausencia){
+    if((ausencia.tipo==="oficina" || ausencia.tipo==="manual" || ausencia.tipo==="teletrabajo") && ausencia.horario){
+      let horas = horasDesdeTextoLibre(ausencia.horario);
+      if(ausencia.descansoMinutos) horas -= ausencia.descansoMinutos/60;
+      return Math.max(0, horas);
+    }
+    return 0;
+  }
+  const eventosDia = eventosDelDia(fechaIso).filter(([id])=> STATE.asignaciones[id]?.[tecnicoId]);
+  if(eventosDia.length){
+    return eventosDia.reduce((sum,[id])=> sum + duracionTurnoHoras(STATE.asignaciones[id][tecnicoId]), 0);
+  }
+  if(esDiaLaborable(parseIsoLocal(fechaIso))){
+    const nombreTecnico = STATE.tecnicos[tecnicoId]?.nombre || "";
+    if(SIN_OFICINA_DEFECTO.includes(nombreTecnico)) return 0;
+    return horasDesdeTextoLibre(horarioOficinaDefecto(nombreTecnico));
+  }
+  return 0;
+}
+function fmtHoras(h){
+  if(!h || h<=0) return "";
+  const r = Math.round(h*10)/10;
+  return `${r}`.replace(".0","") + " h";
+}
+/* Pie de "Total X: Y h / Z h", con aviso visual si se supera el máximo de la jornada */
+function footerTotalHTML(etiqueta, total, maximo){
+  const totalTxt = total>0 ? fmtHoras(total) : "0 h";
+  const maxTxt = maximo>0 ? fmtHoras(maximo) : "—";
+  const excede = maximo>0 && total > maximo + 0.01;
+  return `<div class="periodo-total-footer ${excede?'excede':''}">${etiqueta}: <strong>${totalTxt}</strong> <span class="periodo-total-max">/ ${maxTxt} jornada</span>${excede?`<span class="periodo-total-aviso">Supera la jornada</span>`:""}</div>`;
+}
+
+function renderTecnicoSemana(tecnicoId, grid){
+  if(!weekState.tecnico) weekState.tecnico = startOfWeek(new Date());
+  const weekStart = weekState.tecnico;
+  const dias = [];
+  for(let i=0;i<7;i++){ const d=new Date(weekStart); d.setDate(d.getDate()+i); dias.push(d); }
+  const weekEnd = dias[6];
+  const nombreTecnico = STATE.tecnicos[tecnicoId]?.nombre || "";
+
+  if(!semanaVisiblePara(weekStart)){
+    grid.innerHTML = `<div class="week-nav">
+        <button class="btn btn-ghost" data-tec-week-nav="-1">‹ Semana anterior</button>
+        <div class="week-range">${fmtWeekRange(weekStart)}</div>
+        <button class="btn btn-ghost" disabled style="opacity:.4;cursor:not-allowed;">Semana siguiente ›</button>
+      </div>
+      <div class="empty-state"><span class="eyebrow">Todavía sin publicar</span><p>Las asignaciones de esta semana se publican los sábados, en el repaso semanal. Vuelve a mirar entonces.</p></div>`;
+    grid.querySelectorAll("[data-tec-week-nav]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const nueva = new Date(weekState.tecnico);
+        nueva.setDate(nueva.getDate() + parseInt(btn.dataset.tecWeekNav,10)*7);
+        weekState.tecnico = nueva;
+        renderVistaTecnico();
+      });
+    });
+    return;
+  }
+
+  let totalSemana = 0;
+  let html = `<div class="week-nav">
+      <button class="btn btn-ghost" data-tec-week-nav="-1">‹ Semana anterior</button>
+      <div class="week-range">${fmtWeekRange(weekStart)}</div>
+      <button class="btn btn-ghost" data-tec-week-nav="1">Semana siguiente ›</button>
+    </div><div class="month-grid" style="grid-template-columns:repeat(7,1fr);">`;
+  ["L","M","X","J","V","S","D"].forEach(d=> html += `<div class="weekday-label">${d}</div>`);
+  dias.forEach(d=>{
+    const fechaIso = isoDate(d);
+    const { cls, contenido } = celdaDiaTecnico(tecnicoId, fechaIso);
+    const horasDia = horasDiaTecnico(tecnicoId, fechaIso);
+    totalSemana += horasDia;
+    html += `<div class="${cls} ${isAdmin?'day-cell-editable':''}" style="min-height:110px;" ${isAdmin?`data-editar-dia="${fechaIso}"`:""}><div class="day-num">${d.getDate()}</div>${contenido}${horasDia>0?`<div class="day-total-horas">${fmtHoras(horasDia)}</div>`:""}</div>`;
+  });
+  const maxSemana = horasMaximasTecnico(nombreTecnico, weekStart, weekEnd);
+  html += `</div>` + footerTotalHTML("Total semana", totalSemana, maxSemana);
+  grid.innerHTML = html;
+
+  grid.querySelectorAll("[data-tec-week-nav]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const nueva = new Date(weekState.tecnico);
+      nueva.setDate(nueva.getDate() + parseInt(btn.dataset.tecWeekNav,10)*7);
+      weekState.tecnico = nueva;
+      renderVistaTecnico();
     });
   });
+  grid.querySelectorAll("[data-editar-dia]").forEach(cell=>{
+    cell.addEventListener("click", ()=> abrirEditorDiaTecnico(tecnicoId, cell.dataset.editarDia));
+  });
 }
+
+function renderTecnicoMes(tecnicoId, mesValue, grid){
+  const [year, month] = mesValue.split("-").map(Number);
+  const diasEnMes = new Date(year, month, 0).getDate();
+  const primerDiaSemana = (new Date(year, month-1, 1).getDay() + 6) % 7; // lunes=0
+  const nombreTecnico = STATE.tecnicos[tecnicoId]?.nombre || "";
+
+  // Agrupamos los días en semanas (lunes-domingo) para poder mostrar un total por semana
+  const semanas = [];
+  let semanaActual = new Array(primerDiaSemana).fill(null);
+  for(let day=1; day<=diasEnMes; day++){
+    semanaActual.push(day);
+    if(semanaActual.length===7){ semanas.push(semanaActual); semanaActual=[]; }
+  }
+  if(semanaActual.length){ while(semanaActual.length<7) semanaActual.push(null); semanas.push(semanaActual); }
+
+  let totalMes = 0;
+  let html = `<div class="month-grid" style="grid-template-columns:repeat(7,1fr) 84px;margin-bottom:4px;">`;
+  ["L","M","X","J","V","S","D"].forEach(d=> html += `<div class="weekday-label">${d}</div>`);
+  html += `<div class="weekday-label">Total</div></div>`;
+
+  semanas.forEach(semana=>{
+    let totalSemana = 0;
+    let primerDiaReal = null, ultimoDiaReal = null;
+    html += `<div class="month-grid" style="grid-template-columns:repeat(7,1fr) 84px;margin-bottom:4px;">`;
+    semana.forEach(day=>{
+      if(day===null){ html += `<div></div>`; return; }
+      const fechaIso = `${year}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+      const diaDate = new Date(year, month-1, day);
+      if(primerDiaReal===null) primerDiaReal = diaDate;
+      ultimoDiaReal = diaDate;
+      if(!semanaVisiblePara(diaDate)){
+        html += `<div class="day-cell"><div class="day-num">${day}</div><div class="turno-nota" style="margin-top:8px;">🔒 Sin publicar</div></div>`;
+        return;
+      }
+      const { cls, contenido } = celdaDiaTecnico(tecnicoId, fechaIso);
+      const horasDia = horasDiaTecnico(tecnicoId, fechaIso);
+      totalSemana += horasDia;
+      html += `<div class="${cls} ${isAdmin?'day-cell-editable':''}" ${isAdmin?`data-editar-dia="${fechaIso}"`:""}><div class="day-num">${day}</div>${contenido}${horasDia>0?`<div class="day-total-horas">${fmtHoras(horasDia)}</div>`:""}</div>`;
+    });
+    totalMes += totalSemana;
+    const maxSemanaFila = primerDiaReal ? horasMaximasTecnico(nombreTecnico, primerDiaReal, ultimoDiaReal) : 0;
+    const excedeFila = maxSemanaFila>0 && totalSemana > maxSemanaFila + 0.01;
+    html += `<div class="week-total-cell ${excedeFila?'excede':''}">${totalSemana>0?fmtHoras(totalSemana):"—"}${maxSemanaFila>0?`<span class="week-total-max">/ ${fmtHoras(maxSemanaFila)}</span>`:""}</div>`;
+    html += `</div>`;
+  });
+  const inicioMes = new Date(year, month-1, 1);
+  const finMes = new Date(year, month-1, diasEnMes);
+  const maxMes = horasMaximasTecnico(nombreTecnico, inicioMes, finMes);
+  html += footerTotalHTML("Total del mes", totalMes, maxMes);
+  grid.innerHTML = html;
+  grid.querySelectorAll("[data-editar-dia]").forEach(cell=>{
+    cell.addEventListener("click", ()=> abrirEditorDiaTecnico(tecnicoId, cell.dataset.editarDia));
+  });
+}
+
+/* ---------- Editor de día individual desde Vista técnico (solo admin) ---------- */
+function abrirEditorDiaTecnico(tecnicoId, fechaIso){
+  diaTecnicoEditando = { tecnicoId, fechaIso };
+  document.getElementById("editorDiaTecnicoCard").classList.remove("hidden");
+  renderEditorDiaTecnico();
+  document.getElementById("editorDiaTecnicoCard").scrollIntoView({ behavior:"smooth", block:"nearest" });
+}
+function cerrarEditorDiaTecnico(){
+  diaTecnicoEditando = null;
+  document.getElementById("editorDiaTecnicoCard").classList.add("hidden");
+}
+
+function renderEditorDiaTecnico(){
+  if(!diaTecnicoEditando) return;
+  const { tecnicoId, fechaIso } = diaTecnicoEditando;
+  const cont = document.getElementById("editorDiaTecnicoContent");
+  const nombreTecnico = STATE.tecnicos[tecnicoId]?.nombre || "";
+  const fechaLegible = parseIsoLocal(fechaIso).toLocaleDateString("es-ES", { weekday:"long", day:"2-digit", month:"long", year:"numeric" });
+
+  const eventosDia = eventosDelDia(fechaIso).filter(([id])=> STATE.asignaciones[id]?.[tecnicoId]);
+  if(eventosDia.length){
+    // Día con evento(s) de Calendarios: se edita desde allí para no desincronizar con Google Calendar
+    cont.innerHTML = `
+      <p style="margin-top:0;"><strong>${nombreTecnico}</strong> · ${fechaLegible}
+        <button class="btn btn-ghost" id="btnCerrarEditorDia" style="float:right;">Cerrar</button>
+      </p>
+      <p class="muted">Este día tiene evento(s) de calendario asignados. Para mantener sincronizada la descripción en Google Calendar, edítalos desde la pestaña Calendarios:</p>
+      ${eventosDia.map(([id,ev])=>`<button class="btn btn-teal" style="margin:2px 6px 2px 0;" data-ir-evento="${id}">${ev.summary}</button>`).join("")}
+    `;
+    document.getElementById("btnCerrarEditorDia").addEventListener("click", cerrarEditorDiaTecnico);
+    cont.querySelectorAll("[data-ir-evento]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const id = btn.dataset.irEvento;
+        eventoSeleccionado = id; editandoTecnicoId = null;
+        const ev = STATE.eventos[id];
+        if(ev){
+          weekState.asignar = startOfWeek(new Date(ev.start));
+          const mesInputAsig = document.getElementById("mesAsignaciones");
+          if(mesInputAsig) mesInputAsig.value = ev.start.slice(0,7);
+        }
+        cerrarEditorDiaTecnico();
+        document.querySelector('nav.tabs button[data-tab="asignar"]').click();
+      });
+    });
+    return;
+  }
+
+  const ausenciaReal = STATE.ausencias[tecnicoId]?.[fechaIso];
+  const esDefectoOficina = !ausenciaReal && esDiaLaborable(parseIsoLocal(fechaIso)) && !SIN_OFICINA_DEFECTO.includes(nombreTecnico);
+  // Partimos de la entrada real si existe; si no, del valor por defecto de Oficina Scope (si aplica)
+  const base = ausenciaReal || (esDefectoOficina ? { tipo:"oficina", horario: horarioOficinaDefecto(nombreTecnico), lugar:"Scope" } : { tipo:"libranza" });
+
+  cont.innerHTML = `
+    <p style="margin-top:0;"><strong>${nombreTecnico}</strong> · ${fechaLegible}
+      <button class="btn btn-ghost" id="btnCerrarEditorDia" style="float:right;">Cerrar</button>
+    </p>
+    ${esDefectoOficina ? `<p class="muted">Hoy está en Oficina Scope por defecto. Cambia lo que necesites y guarda para fijarlo, o elige otra categoría.</p>` : ""}
+    <div class="row">
+      <div class="field">
+        <label>Categoría</label>
+        <select id="editorDiaTipo">
+          <option value="libranza" ${base.tipo==="libranza"?"selected":""}>Libranza</option>
+          <option value="permiso" ${base.tipo==="permiso"?"selected":""}>Permiso</option>
+          <option value="vacaciones" ${base.tipo==="vacaciones"?"selected":""}>Vacaciones</option>
+          <option value="oficina" ${base.tipo==="oficina"?"selected":""}>Oficina Scope</option>
+          <option value="teletrabajo" ${base.tipo==="teletrabajo"?"selected":""}>Teletrabajo</option>
+          <option value="manual" ${base.tipo==="manual"?"selected":""}>Asignación manual</option>
+        </select>
+      </div>
+    </div>
+    <div class="row hidden" id="editorDiaTipoAsignacionRow">
+      <div class="field">
+        <label>Tipo de asignación</label>
+        <select id="editorDiaTipoAsignacion">
+          <option value="">Selecciona tipo…</option>
+          ${TIPOS_ASIGNACION.map(t=>`<option value="${t}" ${t===base.tipoAsignacion?"selected":""}>${t}</option>`).join("")}
+        </select>
+      </div>
+    </div>
+    <div class="row hidden" id="editorDiaHorarioRow">
+      <div class="field">
+        <label>Horario</label>
+        <input type="text" id="editorDiaHorario" placeholder="09:00–14:00 y 15:00–18:00" value="${base.horario||""}">
+      </div>
+    </div>
+    <div class="row hidden" id="editorDiaLugarRow">
+      <div class="field">
+        <label>Lugar de trabajo</label>
+        <input type="text" id="editorDiaLugar" value="${base.lugar||""}">
+      </div>
+      <div class="field">
+        <label>Sala (si aplica)</label>
+        <input type="text" id="editorDiaSala" value="${base.sala||""}" placeholder="Opcional">
+      </div>
+    </div>
+    <div class="row hidden" id="editorDiaDescansoRow" style="align-items:flex-end;">
+      <div class="field" style="max-width:180px;">
+        <label style="display:flex;align-items:center;gap:6px;">
+          <input type="checkbox" id="editorDiaDescansoActivo" style="width:auto;" ${base.descansoMinutos?"checked":""}>
+          Aplicar descanso
+        </label>
+      </div>
+      <div class="field" style="max-width:160px;">
+        <label>Minutos de descanso</label>
+        <input type="number" id="editorDiaDescansoMinutos" value="${base.descansoMinutos||15}" min="0" step="5" ${base.descansoMinutos?"":"disabled"}>
+      </div>
+    </div>
+    <div class="row hidden" id="editorDiaNotaRow">
+      <div class="field">
+        <label>Descripción</label>
+        <input type="text" id="editorDiaNota" value="${base.nota||""}" placeholder="Ej: apoyo montaje almacén…">
+      </div>
+    </div>
+    <button class="btn btn-amber" id="btnGuardarEditorDia">Guardar</button>
+    ${ausenciaReal ? `<button class="btn btn-danger" id="btnEliminarEditorDia">Eliminar (vuelve al valor por defecto)</button>` : ""}
+  `;
+
+  document.getElementById("btnCerrarEditorDia").addEventListener("click", cerrarEditorDiaTecnico);
+
+  const tipoSelect = document.getElementById("editorDiaTipo");
+  const horarioRow = document.getElementById("editorDiaHorarioRow");
+  const lugarRow = document.getElementById("editorDiaLugarRow");
+  const descansoRow = document.getElementById("editorDiaDescansoRow");
+  const tipoAsigRow = document.getElementById("editorDiaTipoAsignacionRow");
+  const notaRow = document.getElementById("editorDiaNotaRow");
+  const horarioInput = document.getElementById("editorDiaHorario");
+  const chkDescanso = document.getElementById("editorDiaDescansoActivo");
+  const minutosDescanso = document.getElementById("editorDiaDescansoMinutos");
+
+  const evaluarDescansoAuto = ()=>{
+    const horas = horasDesdeTextoLibre(horarioInput.value);
+    if(horas >= 6){
+      chkDescanso.checked = true;
+      if(!minutosDescanso.value || minutosDescanso.value==="0") minutosDescanso.value = 15;
+    }
+    minutosDescanso.disabled = !chkDescanso.checked;
+  };
+  const actualizarCamposTipo = ()=>{
+    const tipo = tipoSelect.value;
+    const necesitaHorario = tipo==="oficina" || tipo==="manual" || tipo==="teletrabajo";
+    const necesitaLugar = tipo==="oficina" || tipo==="manual";
+    horarioRow.classList.toggle("hidden", !necesitaHorario);
+    lugarRow.classList.toggle("hidden", !necesitaLugar);
+    descansoRow.classList.toggle("hidden", !necesitaHorario);
+    tipoAsigRow.classList.toggle("hidden", !necesitaLugar);
+    notaRow.classList.toggle("hidden", tipo!=="manual");
+    if(tipo==="oficina" && !horarioInput.value) horarioInput.value = horarioOficinaDefecto(nombreTecnico);
+    if(tipo==="oficina" && !document.getElementById("editorDiaLugar").value) document.getElementById("editorDiaLugar").value = "Scope";
+    if(necesitaHorario) evaluarDescansoAuto();
+  };
+  tipoSelect.addEventListener("change", actualizarCamposTipo);
+  horarioInput.addEventListener("change", evaluarDescansoAuto);
+  chkDescanso.addEventListener("change", ()=>{ minutosDescanso.disabled = !chkDescanso.checked; });
+  actualizarCamposTipo();
+
+  document.getElementById("btnGuardarEditorDia").addEventListener("click", ()=>{
+    const tipo = tipoSelect.value;
+    const necesitaHorario = tipo==="oficina"||tipo==="manual"||tipo==="teletrabajo";
+    const necesitaLugar = tipo==="oficina"||tipo==="manual";
+    const horario = necesitaHorario ? horarioInput.value : "";
+    const lugar = necesitaLugar ? document.getElementById("editorDiaLugar").value : "";
+    const sala = necesitaLugar ? document.getElementById("editorDiaSala").value : "";
+    const nota = tipo==="manual" ? document.getElementById("editorDiaNota").value : "";
+    const descansoMinutos = (necesitaHorario && chkDescanso.checked) ? (parseInt(minutosDescanso.value,10) || 0) : null;
+    const tipoAsignacion = necesitaLugar ? document.getElementById("editorDiaTipoAsignacion").value : "";
+    if(necesitaLugar && !tipoAsignacion) return toast("Elige el tipo de asignación");
+    addAusencia(tecnicoId, fechaIso, fechaIso, tipo, horario, nota, descansoMinutos, tipoAsignacion, lugar, sala);
+    cerrarEditorDiaTecnico();
+  });
+
+  const btnEliminar = document.getElementById("btnEliminarEditorDia");
+  if(btnEliminar){
+    btnEliminar.addEventListener("click", ()=>{
+      removeAusencia(tecnicoId, fechaIso);
+      cerrarEditorDiaTecnico();
+    });
+  }
+}
+
+function renderVistaGeneral(){
+  const mesInput = document.getElementById("mesGeneral");
+  if(!mesInput.value) mesInput.value = `${new Date().getFullYear()}-${String(new Date().getMonth()+1).padStart(2,"0")}`;
+  mesInput.onchange = renderVistaGeneral;
+  const [year, month] = mesInput.value.split("-").map(Number);
+  const diasEnMes = new Date(year, month, 0).getDate();
+
+  const tecnicosOrdenados = Object.entries(STATE.tecnicos).sort((a,b)=>{
+    const diff = ordenGeneralIndex(a[1].nombre) - ordenGeneralIndex(b[1].nombre);
+    return diff!==0 ? diff : a[1].nombre.localeCompare(b[1].nombre,"es");
+  });
+  const clientesUsados = new Set();
+  const LETRAS_DIA = ["L","M","X","J","V","S","D"];
+
+  let head = `<tr><th class="th-tecnico">Técnico</th>`;
+  for(let day=1; day<=diasEnMes; day++){
+    const d = new Date(year, month-1, day);
+    const noLaborable = !esDiaLaborable(d);
+    head += `<th class="${noLaborable?'col-finde':''}"><span class="th-letra">${LETRAS_DIA[(d.getDay()+6)%7]}</span><span class="th-num">${day}</span></th>`;
+  }
+  head += `</tr>`;
+
+  let rows = tecnicosOrdenados.map(([tid,t], idx)=>{
+    let cells = `<td class="tecnico-name">${nombreCortoGeneral(t.nombre)}</td>`;
+    for(let day=1; day<=diasEnMes; day++){
+      const fechaIso = `${year}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+      const d = new Date(year, month-1, day);
+      const noLaborable = !esDiaLaborable(d);
+      const noPublicado = !semanaVisiblePara(d);
+      let color = "transparent";
+      let titulo = "";
+      if(noPublicado){
+        color = "#EDEDED";
+        titulo = "🔒 Sin publicar";
+        cells += `<td class="${noLaborable?'col-finde':''}" title="${titulo}"><span class="celda-color" style="background:${color};"></span></td>`;
+        continue;
+      }
+      const ausencia = STATE.ausencias[tid]?.[fechaIso];
+      const eventosDia = eventosDelDia(fechaIso).filter(([id])=> STATE.asignaciones[id]?.[tid]);
+      if(ausencia){
+        color = AUSENCIA_COLORS[ausencia.tipo];
+        titulo = AUSENCIA_LABELS[ausencia.tipo];
+      } else if(eventosDia.length){
+        const ev = eventosDia[0][1];
+        color = colorFor(ev.calendario);
+        clientesUsados.add(ev.calendario);
+        titulo = ev.summary;
+      } else if(noLaborable){
+        color = "#DCDCDC";
+        titulo = "Festivo / fin de semana";
+      } else if(!SIN_OFICINA_DEFECTO.includes(t.nombre)){
+        color = AUSENCIA_COLORS.oficina;
+        titulo = "Oficina Scope (por defecto)";
+      }
+      cells += `<td class="${noLaborable?'col-finde':''}" title="${titulo}"><span class="celda-color" style="background:${color};"></span></td>`;
+    }
+    return `<tr class="${idx%2===1?'fila-par':''}">${cells}</tr>`;
+  }).join("");
+
+  document.getElementById("generalTable").innerHTML = `<table class="general-table"><colgroup><col class="col-tecnico">${'<col>'.repeat(diasEnMes)}</colgroup><thead>${head}</thead><tbody>${rows}</tbody></table>`;
+
+  let legend = "";
+  clientesUsados.forEach(clave=>{
+    legend += `<span class="legend-item"><span class="legend-swatch" style="background:${colorFor(clave)};"></span>${CALENDARIOS[clave]?.nombre || clave}</span>`;
+  });
+  Object.entries(AUSENCIA_LABELS).forEach(([key,label])=>{
+    legend += `<span class="legend-item"><span class="legend-swatch" style="background:${AUSENCIA_COLORS[key]};"></span>${label}</span>`;
+  });
+  document.getElementById("generalLegend").innerHTML = legend;
+}
+
+function renderAusencias(){
+  const pendientesCard = document.getElementById("libranzasPendientesCard");
+  const pendientesList = document.getElementById("libranzasPendientesList");
+  const pendientes = obtenerLibranzasPendientes();
+  if(pendientes.length===0 || !isAdmin){
+    pendientesCard.classList.add("hidden");
+  } else {
+    pendientesCard.classList.remove("hidden");
+    pendientesList.innerHTML = pendientes.map(({eventId,tid,evento})=>{
+      const nombre = STATE.tecnicos[tid]?.nombre || tid;
+      return `<div class="event-row">
+        <div class="event-fecha">${fmtFecha(evento.start)}</div>
+        <div style="flex:1;">
+          <strong>${nombre}</strong> · ${evento.summary}
+        </div>
+        <input type="date" class="input-fecha-libranza" data-event="${eventId}" data-tid="${tid}" style="width:160px;">
+        <button class="btn btn-amber" data-resolver="${eventId}|${tid}">Asignar</button>
+        <button class="btn btn-ghost" data-no-aplica="${eventId}|${tid}">No aplica</button>
+      </div>`;
+    }).join("");
+    pendientesList.querySelectorAll("[data-resolver]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const [eventId,tid] = btn.dataset.resolver.split("|");
+        const input = pendientesList.querySelector(`.input-fecha-libranza[data-event="${eventId}"][data-tid="${tid}"]`);
+        if(!input.value) return toast("Elige una fecha para la libranza");
+        resolverLibranzaPendiente(eventId, tid, input.value);
+      });
+    });
+    pendientesList.querySelectorAll("[data-no-aplica]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const [eventId,tid] = btn.dataset.noAplica.split("|");
+        marcarLibranzaNoNecesaria(eventId, tid);
+      });
+    });
+  }
+
+  const selTec = document.getElementById("selectTecnicoAusencias");
+  if(!selTec.dataset.filled){
+    selTec.innerHTML = Object.entries(STATE.tecnicos).map(([id,t])=>`<option value="${id}">${t.nombre}</option>`).join("");
+    selTec.dataset.filled = "1";
+    selTec.onchange = renderAusencias;
+  }
+  const formCont = document.getElementById("ausenciasForm");
+  if(isAdmin){
+    formCont.innerHTML = `
+      <div class="row">
+        <div class="field">
+          <label>Técnico</label>
+          <select id="ausTecnico">${Object.entries(STATE.tecnicos).map(([id,t])=>`<option value="${id}">${t.nombre}</option>`).join("")}</select>
+        </div>
+        <div class="field">
+          <label>Categoría</label>
+          <select id="ausTipo">
+            <option value="libranza">Libranza</option>
+            <option value="permiso">Permiso</option>
+            <option value="vacaciones">Vacaciones</option>
+            <option value="oficina">Oficina Scope</option>
+            <option value="teletrabajo">Teletrabajo</option>
+            <option value="manual">Asignación manual</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Desde</label><input type="date" id="ausDesde"></div>
+        <div class="field"><label>Hasta (opcional, si es un solo día déjalo vacío)</label><input type="date" id="ausHasta"></div>
+      </div>
+      <div class="row hidden" id="ausTipoAsignacionRow">
+        <div class="field">
+          <label>Tipo de asignación</label>
+          <select id="ausTipoAsignacion">
+            <option value="">Selecciona tipo…</option>
+            ${TIPOS_ASIGNACION.map(t=>`<option value="${t}">${t}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+      <div class="row hidden" id="ausHorarioRow">
+        <div class="field">
+          <label>Horario</label>
+          <input type="text" id="ausHorario" placeholder="09:00–14:00 y 15:00–18:00">
+        </div>
+      </div>
+      <div class="row hidden" id="ausLugarRow">
+        <div class="field">
+          <label>Lugar de trabajo</label>
+          <input type="text" id="ausLugar" placeholder="Scope">
+        </div>
+        <div class="field">
+          <label>Sala (si aplica)</label>
+          <input type="text" id="ausSala" placeholder="Opcional">
+        </div>
+      </div>
+      <div class="row hidden" id="ausDescansoRow" style="align-items:flex-end;">
+        <div class="field" style="max-width:180px;">
+          <label style="display:flex;align-items:center;gap:6px;">
+            <input type="checkbox" id="ausDescansoActivo" style="width:auto;">
+            Aplicar descanso
+          </label>
+        </div>
+        <div class="field" style="max-width:160px;">
+          <label>Minutos de descanso</label>
+          <input type="number" id="ausDescansoMinutos" value="15" min="0" step="5">
+        </div>
+      </div>
+      <div class="row hidden" id="ausNotaRow">
+        <div class="field">
+          <label>Descripción (qué es esta asignación)</label>
+          <input type="text" id="ausNota" placeholder="Ej: apoyo montaje almacén, grabación no calendarizada...">
+        </div>
+      </div>
+      <button class="btn btn-amber" id="btnAddAusencia">Guardar</button>
+    `;
+    const tipoSelect = document.getElementById("ausTipo");
+    const horarioRow = document.getElementById("ausHorarioRow");
+    const notaRow = document.getElementById("ausNotaRow");
+    const horarioInput = document.getElementById("ausHorario");
+    const descansoRow = document.getElementById("ausDescansoRow");
+    const chkDescanso = document.getElementById("ausDescansoActivo");
+    const minutosDescanso = document.getElementById("ausDescansoMinutos");
+    const tipoAsignacionRow = document.getElementById("ausTipoAsignacionRow");
+    const tipoAsignacionSelect = document.getElementById("ausTipoAsignacion");
+    const lugarRow = document.getElementById("ausLugarRow");
+    const lugarInput = document.getElementById("ausLugar");
+    const salaInput = document.getElementById("ausSala");
+
+    const evaluarDescansoAuto = ()=>{
+      const horas = horasDesdeTextoLibre(horarioInput.value);
+      if(horas >= 6){
+        chkDescanso.checked = true;
+        if(!minutosDescanso.value || minutosDescanso.value==="0") minutosDescanso.value = 15;
+      } else {
+        chkDescanso.checked = false;
+      }
+      minutosDescanso.disabled = !chkDescanso.checked;
+    };
+    const actualizarCamposTipo = ()=>{
+      const tipo = tipoSelect.value;
+      const necesitaHorario = tipo==="oficina" || tipo==="manual" || tipo==="teletrabajo";
+      const necesitaLugar = tipo==="oficina" || tipo==="manual";
+      horarioRow.classList.toggle("hidden", !necesitaHorario);
+      descansoRow.classList.toggle("hidden", !necesitaHorario);
+      tipoAsignacionRow.classList.toggle("hidden", !necesitaHorario);
+      lugarRow.classList.toggle("hidden", !necesitaLugar);
+      notaRow.classList.toggle("hidden", tipo!=="manual");
+      if(tipo==="oficina" && !horarioInput.value) horarioInput.value = AUSENCIA_HORARIO_DEFECTO.oficina;
+      if(tipo==="oficina" && !lugarInput.value) lugarInput.value = "Scope";
+      if(necesitaHorario) evaluarDescansoAuto();
+    };
+    tipoSelect.addEventListener("change", actualizarCamposTipo);
+    horarioInput.addEventListener("change", evaluarDescansoAuto);
+    chkDescanso.addEventListener("change", ()=>{ minutosDescanso.disabled = !chkDescanso.checked; });
+    actualizarCamposTipo();
+
+    document.getElementById("btnAddAusencia").addEventListener("click", ()=>{
+      const tid = document.getElementById("ausTecnico").value;
+      const tipo = tipoSelect.value;
+      const desde = document.getElementById("ausDesde").value;
+      const hasta = document.getElementById("ausHasta").value;
+      const necesitaHorario = tipo==="oficina"||tipo==="manual"||tipo==="teletrabajo";
+      const necesitaLugar = tipo==="oficina"||tipo==="manual";
+      const horario = necesitaHorario ? horarioInput.value : "";
+      const nota = tipo==="manual" ? document.getElementById("ausNota").value : "";
+      const descansoMinutos = (necesitaHorario && chkDescanso.checked) ? (parseInt(minutosDescanso.value,10) || 0) : null;
+      const tipoAsignacion = necesitaHorario ? tipoAsignacionSelect.value : "";
+      const lugar = necesitaLugar ? lugarInput.value : "";
+      const sala = necesitaLugar ? salaInput.value : "";
+      if(!tid || !desde) return toast("Falta técnico o fecha");
+      if(necesitaHorario && !tipoAsignacion) return toast("Elige el tipo de asignación");
+      addAusencia(tid, desde, hasta, tipo, horario, nota, descansoMinutos, tipoAsignacion, lugar, sala);
+    });
+  } else {
+    formCont.innerHTML = `<p class="muted" style="margin:0;">Inicia sesión como administrador para añadir o quitar entradas.</p>`;
+  }
+
+  const tid = selTec.value;
+  const lista = Object.entries(STATE.ausencias[tid] || {}).sort((a,b)=> a[0].localeCompare(b[0]));
+  document.getElementById("ausenciasList").innerHTML = lista.length ? lista.map(([fecha,datos])=>`
+    <div class="event-row">
+      <div class="event-fecha">${fecha}</div>
+      <div style="flex:1;">
+        ${AUSENCIA_LABELS[datos.tipo] || datos.tipo}
+        ${datos.tipoAsignacion?` · ${datos.tipoAsignacion}`:""}
+        ${datos.horario?` · ${datos.horario}`:""}
+        ${(datos.lugar||datos.sala)?` · 📍 ${[datos.lugar,datos.sala].filter(Boolean).join(" · ")}`:""}
+        ${datos.descansoMinutos?` · desc. ${datos.descansoMinutos} min`:""}
+        ${datos.nota?` · ${datos.nota}`:""}
+      </div>
+      ${isAdmin?`<button class="btn btn-ghost" data-del-ausencia="${fecha}">Quitar</button>`:""}
+    </div>
+  `).join("") : `<p class="muted">Sin entradas registradas.</p>`;
+
+  document.getElementById("ausenciasList").querySelectorAll("[data-del-ausencia]").forEach(btn=>{
+    btn.addEventListener("click", ()=> removeAusencia(tid, btn.dataset.delAusencia));
+  });
+}
+
+/* ---------- PWA ---------- */
+if("serviceWorker" in navigator){
+  window.addEventListener("load", ()=> navigator.serviceWorker.register("sw.js"));
+}
+
+render();
 </script>
 </body>
 </html>
